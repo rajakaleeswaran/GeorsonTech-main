@@ -1,16 +1,42 @@
-# React + Vite
+# GeorsonTech
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A React + Vite web development project focused on building a modern frontend application with a fast development workflow.
 
-Currently, two official plugins are available:
+## 🛠️ Tech Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- React
+- Vite
+- JavaScript
+- CSS
+- ESLint
 
-## React Compiler
+## 🚀 Getting Started
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Install dependencies
 
-## Expanding the ESLint configuration
+```bash
+npm install
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+### Start the development server
+
+```bash
+npm run dev
+```
+
+Open the local URL provided by Vite.
+
+### Build for production
+
+```bash
+npm run build
+```
+
+## 📌 Project Focus
+
+This project demonstrates practical frontend development using the React ecosystem, component-based UI development, and a modern Vite-based tooling setup.
+
+## 👨‍💻 Author
+
+**Rajakaleeswaran**  
+GitHub: [@rajakaleeswaran](https://github.com/rajakaleeswaran)
