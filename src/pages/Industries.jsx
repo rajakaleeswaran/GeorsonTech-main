@@ -72,7 +72,7 @@ function Industries() {
               <a href="#solutions-ecosystem" style={{ padding: '14px 28px', color: '#fff', border: '2px solid #ffffff', borderRadius: '6px', fontWeight: '600', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', background: 'rgba(255,255,255,0.08)', backdropFilter: 'blur(4px)' }}>
                 Explore Our Solutions
               </a>
-              <Link to="/enquiry" style={{ padding: '14px 28px', background: 'transparent', border: '2px solid #0093DD', color: '#0093DD', borderRadius: '6px', fontWeight: '600', textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>
+              <Link to="/enquiry" className="industries-hero-outline-btn">
                 Talk to Our Experts
               </Link>
             </div>
