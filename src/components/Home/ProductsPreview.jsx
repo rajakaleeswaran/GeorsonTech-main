@@ -4,31 +4,34 @@ import { FaArrowRight } from 'react-icons/fa';
 import '../../styles/Home.css';
 import { fetchCollection, getAssetUrl } from '../../lib/dbHelper';
 
-// Fallback static images for when no DB product image is available
-import prod1 from '../../assets/Home/Hero/hero1.png';
-import prod2 from '../../assets/Home/Hero/hero2.png';
-import prod3 from '../../assets/Home/Hero/hero3.png';
-
-const FALLBACK_IMAGES = [prod1, prod2, prod3];
+// Fast local optimized product fallback images (served from /public/products/)
+const FALLBACK_IMAGES = [
+  '/products/pcc-mcc-panels.jpg',
+  '/products/iiot-telemetry-gateway.jpg',
+  '/products/spm-workstations.jpg',
+];
 
 const STATIC_FALLBACK = [
   {
     id: 'f1',
-    image_path: null,
+    slug: 'pcc-mcc-panels',
+    image_path: '/products/pcc-mcc-panels.jpg',
     category_name: "Electrical Panels",
     name: "MCC / PCC Control Panels",
     description: "Motor control centres and power control centres for industrial plants.",
   },
   {
     id: 'f2',
-    image_path: null,
+    slug: 'iiot-telemetry-gateway',
+    image_path: '/products/iiot-telemetry-gateway.jpg',
     category_name: "Automation",
     name: "PLC & SCADA Systems",
     description: "Programmable logic controllers and SCADA integration for process control.",
   },
   {
     id: 'f3',
-    image_path: null,
+    slug: 'spm-workstations',
+    image_path: '/products/spm-workstations.jpg',
     category_name: "IoT",
     name: "Smart Sensors & Gateways",
     description: "Industrial IoT edge devices for real-time data acquisition and monitoring.",
@@ -100,9 +103,13 @@ function ProductsPreview() {
                 <img
                   src={imgSrc}
                   alt={prod.name}
+                  width={640}
+                  height={400}
                   loading="lazy"
+                  decoding="async"
                   onError={e => {
-                    e.target.src = FALLBACK_IMAGES[i % FALLBACK_IMAGES.length];
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = FALLBACK_IMAGES[i % FALLBACK_IMAGES.length];
                   }}
                 />
               </div>

@@ -4,8 +4,40 @@ import { useParams, Link } from 'react-router-dom';
 import { FaCalendarAlt, FaClock, FaUser, FaArrowLeft, FaLinkedinIn, FaFacebookF, FaEnvelope } from 'react-icons/fa';
 import '../styles/Blog.css';
 import { supabase } from '../lib/supabase';
-import { getAssetUrl } from '../lib/dbHelper';
+import { fetchCollection, getAssetUrl } from '../lib/dbHelper';
 import { API_BASE_URL } from '../lib/api';
+
+const DEFAULT_BLOG_IMAGE = '/blogs/default-blog.jpg';
+
+function getBlogFallbackImage(blog = {}) {
+  const text = `${blog.slug || ''} ${blog.title || ''} ${blog.category_name || ''}`.toLowerCase();
+  if (text.includes('panel') || text.includes('electrical') || text.includes('pcc') || text.includes('mcc')) {
+    return '/blogs/panel-engineering-safety.jpg';
+  }
+  if (text.includes('industry') || text.includes('4.0') || text.includes('automation') || text.includes('iot') || text.includes('iiot')) {
+    return '/blogs/industry-4-0-upgrade.jpg';
+  }
+  return DEFAULT_BLOG_IMAGE;
+}
+
+function sanitizeHtml(html = '') {
+  if (!html) return '';
+  if (typeof DOMParser === 'undefined') {
+    return String(html).replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '');
+  }
+  const doc = new DOMParser().parseFromString(String(html), 'text/html');
+  doc.querySelectorAll('script, style, iframe, object, embed, link, meta').forEach(el => el.remove());
+  doc.querySelectorAll('*').forEach(el => {
+    Array.from(el.attributes).forEach(attr => {
+      const name = attr.name.toLowerCase();
+      const val = attr.value.trim().toLowerCase();
+      if (name.startsWith('on') || ((name === 'href' || name === 'src') && val.startsWith('javascript:'))) {
+        el.removeAttribute(attr.name);
+      }
+    });
+  });
+  return doc.body.innerHTML;
+}
 
 function BlogPost() {
   const { slug } = useParams();
@@ -59,11 +91,35 @@ function BlogPost() {
         } catch (_) {}
       }
 
+      // 4. Unified collection fallback (covers offline/static fallback posts & related articles)
+      if (!matchedPost || allBlogList.length === 0) {
+        try {
+          const fetchedList = await fetchCollection('/blogs', 'blogs');
+          if (Array.isArray(fetchedList) && fetchedList.length > 0) {
+            allBlogList = fetchedList;
+            if (!matchedPost) {
+              matchedPost = fetchedList.find(b =>
+                b.slug === slug ||
+                String(b.id) === String(slug) ||
+                (b.title && b.title.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-') === slug)
+              );
+            }
+          }
+        } catch (_) {}
+      }
+
       if (isMounted) {
         setPost(matchedPost || null);
         if (matchedPost && allBlogList.length > 0) {
-          const matches = allBlogList.filter(b => b.slug !== slug && (b.category_name === matchedPost.category_name || b.category_id === matchedPost.category_id));
-          setRelated(matches.slice(0, 2));
+          const matches = allBlogList.filter(b =>
+            b.slug !== (matchedPost.slug || slug) &&
+            (!b.status || b.status === 'Publish')
+          );
+          const sameCategory = matches.filter(b =>
+            (matchedPost.category_name && b.category_name === matchedPost.category_name) ||
+            (matchedPost.category_id && b.category_id === matchedPost.category_id)
+          );
+          setRelated((sameCategory.length > 0 ? sameCategory : matches).slice(0, 2));
         }
         setLoading(false);
       }
@@ -107,7 +163,7 @@ function BlogPost() {
         <meta name="description" content={post.excerpt || post.title} />
         <meta property="og:title" content={post.title} />
         <meta property="og:description" content={post.excerpt} />
-        <meta property="og:image" content={post.featured_image ? getAssetUrl(post.featured_image) : ''} />
+        <meta property="og:image" content={post.featured_image ? getAssetUrl(post.featured_image) : getBlogFallbackImage(post)} />
         <link rel="canonical" href={`https://www.georsontech.com/blog/${slug}`} />
       </Helmet>
 
@@ -121,9 +177,17 @@ function BlogPost() {
             </Link>
 
             <div className="blog-post-hero" style={{ height: '360px', width: '100%', overflow: 'hidden', borderRadius: '8px', marginBottom: '20px' }}>
-              <img 
-                src={post.featured_image ? getAssetUrl(post.featured_image) : 'https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?auto=format&fit=crop&q=80&w=805'} 
-                alt={post.title} 
+              <img
+                src={post.featured_image ? getAssetUrl(post.featured_image) : getBlogFallbackImage(post)}
+                alt={post.title}
+                width={800}
+                height={450}
+                loading="eager"
+                decoding="async"
+                onError={e => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = getBlogFallbackImage(post);
+                }}
                 style={{ width: '100%', height: '100%', objectFit: 'cover' }}
               />
             </div>
@@ -139,9 +203,9 @@ function BlogPost() {
             </div>
 
             {/* Rich HTML Content */}
-            <div 
-              className="blog-post-content" 
-              dangerouslySetInnerHTML={{ __html: post.content }}
+            <div
+              className="blog-post-content"
+              dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.content) }}
               style={{ fontSize: '15px', color: '#334155', lineHeight: 1.7, marginBottom: '40px' }}
             />
 
@@ -181,10 +245,17 @@ function BlogPost() {
                 {related.map((rel, i) => (
                   <div key={rel.id || i} className="sidebar-recent-post" style={{ display: 'flex', gap: '12px', marginBottom: '15px' }}>
                     <div className="sidebar-recent-img" style={{ width: '60px', height: '60px', borderRadius: '4px', overflow: 'hidden', background: '#e2e8f0', flexShrink: 0 }}>
-                      <img 
-                        src={rel.featured_image ? getAssetUrl(rel.featured_image) : 'https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?auto=format&fit=crop&q=80&w=100'} 
-
-                        alt={rel.title} 
+                      <img
+                        src={rel.featured_image ? getAssetUrl(rel.featured_image) : getBlogFallbackImage(rel)}
+                        alt={rel.title}
+                        width={60}
+                        height={60}
+                        loading="lazy"
+                        decoding="async"
+                        onError={e => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = getBlogFallbackImage(rel);
+                        }}
                         style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                       />
                     </div>

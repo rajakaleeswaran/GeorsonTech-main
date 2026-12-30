@@ -7,6 +7,7 @@ import ServicesTitleImg from '../assets/Services/titleImg.png';
 import { supabase } from '../lib/supabase';
 import { getAssetUrl } from '../lib/dbHelper';
 import { API_BASE_URL } from '../lib/api';
+import { getSectorFallbackImage, DEFAULT_INDUSTRY_IMAGE } from '../components/Industries/SectorsGrid';
 
 // Fallback challenges and capabilities depending on industry sector slug
 const SECTOR_METADATA = {
@@ -181,10 +182,18 @@ function IndustryDetail() {
           }}>
             
             {/* Header Image */}
-            <div style={{ height: '320px', borderRadius: '12px', overflow: 'hidden', marginBottom: '35px', background: '#cbd5e1' }}>
-              <img 
-                src={industry.image_path ? getAssetUrl(industry.image_path) : 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=80&w=800'} 
-                alt={industry.name} 
+            <div style={{ height: '320px', borderRadius: '12px', overflow: 'hidden', marginBottom: '35px', background: '#e2e8f0' }}>
+              <img
+                src={industry.image_path ? getAssetUrl(industry.image_path) : getSectorFallbackImage(industry.slug || slug, industry.name)}
+                alt={industry.name}
+                width={640}
+                height={360}
+                loading="eager"
+                decoding="async"
+                onError={e => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = DEFAULT_INDUSTRY_IMAGE;
+                }}
                 style={{ width: '100%', height: '100%', objectFit: 'cover' }}
               />
             </div>

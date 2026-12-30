@@ -78,6 +78,7 @@ const FALLBACK_DATA = {
       name: "High Performance PCC & MCC Panels",
       slug: "pcc-mcc-panels",
       description: "Heavy-duty electrical power distribution and motor control enclosures built to industrial safety standards.",
+      image_path: "/products/pcc-mcc-panels.jpg",
       status: "Publish"
     },
     {
@@ -85,6 +86,7 @@ const FALLBACK_DATA = {
       name: "Industrial IIoT Telemetry Gateway",
       slug: "iiot-telemetry-gateway",
       description: "Multi-protocol Modbus RS485 and Ethernet edge gateway for telemetry reporting and dashboard alerts.",
+      image_path: "/products/iiot-telemetry-gateway.jpg",
       status: "Publish"
     },
     {
@@ -92,6 +94,7 @@ const FALLBACK_DATA = {
       name: "Custom SPM Assembly Workstations",
       slug: "spm-workstations",
       description: "Ergonomic operator benches equipped with pneumatic actuators, light curtains, and automated counters.",
+      image_path: "/products/spm-workstations.jpg",
       status: "Publish"
     }
   ],
@@ -101,6 +104,7 @@ const FALLBACK_DATA = {
       name: "Automotive & Manufacturing",
       slug: "automotive",
       description: "Robotic assembly lines, welding jigs, component testing rigs, and conveyor integration.",
+      image_path: "/industries/robotics.jpg",
       status: "Publish"
     },
     {
@@ -108,6 +112,7 @@ const FALLBACK_DATA = {
       name: "Cement & Heavy Industries",
       slug: "cement",
       description: "Dust-proof IP65 panels, kiln telemetry, limestone crusher controls, and high-power drives.",
+      image_path: "/industries/infrastructure.jpg",
       status: "Publish"
     },
     {
@@ -115,6 +120,7 @@ const FALLBACK_DATA = {
       name: "Marine & Offshore Engineering",
       slug: "marine",
       description: "Marine-grade SS316 panels, vibration-damped mounts, vessel telemetry, and Lloyds safety compliance.",
+      image_path: "/industries/consultancy.jpg",
       status: "Publish"
     },
     {
@@ -122,23 +128,34 @@ const FALLBACK_DATA = {
       name: "Process & Chemical Plants",
       slug: "process-chemical",
       description: "Explosion-proof instrumentation, PID loop tuning, chemical batching, and SCADA monitoring.",
+      image_path: "/industries/scada-software.jpg",
       status: "Publish"
     }
   ],
   clients: [
-    { id: 1, name: "Siemens", category: "Brand", status: "Publish" },
-    { id: 2, name: "Schneider Electric", category: "Brand", status: "Publish" },
-    { id: 3, name: "ABB", category: "Brand", status: "Publish" },
-    { id: 4, name: "Mitsubishi Electric", category: "Brand", status: "Publish" },
-    { id: 5, name: "Omron Automation", category: "Brand", status: "Publish" }
+    { id: 1, name: "Siemens", category: "Brand", status: "Publish", sort_order: 10, logo_path: "/brands/siemens.jpg" },
+    { id: 2, name: "Schneider Electric", category: "Brand", status: "Publish", sort_order: 20, logo_path: "/brands/schneider-electric.jpg" },
+    { id: 3, name: "ABB", category: "Brand", status: "Publish", sort_order: 30, logo_path: "/brands/abb.png" },
+    { id: 4, name: "Mitsubishi Electric", category: "Brand", status: "Publish", sort_order: 40, logo_path: "/brands/mitsubishi-electric.svg" },
+    { id: 5, name: "Omron Automation", category: "Brand", status: "Publish", sort_order: 50, logo_path: "/brands/omron.png" }
+  ],
+  blog_categories: [
+    { id: 1, name: "Automation", slug: "automation" },
+    { id: 2, name: "Electrical", slug: "electrical" },
+    { id: 3, name: "IIoT & Industry 4.0", slug: "iiot-industry-4-0" },
+    { id: 4, name: "Engineering Insights", slug: "engineering-insights" }
   ],
   blogs: [
     {
       id: 1,
       title: "Upgrading Legacy Industrial Plants into Industry 4.0 Frameworks",
       slug: "industry-4-0-upgrade",
-      excerpt: "Discover step-by-step strategies for equipping conventional factory machinery with IoT edge gateways and cloud telemetry dashboards.",
+      category_id: 1,
       category_name: "Automation",
+      author_name: "Georson Tech Engineering Team",
+      featured_image: "/blogs/industry-4-0-upgrade.jpg",
+      excerpt: "Discover step-by-step strategies for equipping conventional factory machinery with IoT edge gateways and cloud telemetry dashboards.",
+      content: "<p>Industrial facilities running legacy relays, PLCs, and standalone instrumentation can achieve digital transformation without complete hardware replacement. By overlaying Industry 4.0 edge gateways, OPC-UA protocols, and cloud telemetry, plant managers gain real-time visibility into machine downtime, overall equipment effectiveness (OEE), and energy consumption metrics.</p><h3>Key Transformation Milestones</h3><ul><li><strong>Protocol Mapping:</strong> Convert legacy Modbus RTU/ASCII signals into lightweight MQTT JSON payloads.</li><li><strong>Edge Compute:</strong> Deploy edge controllers for local data buffering during network latency spikes.</li><li><strong>Cloud Telemetry:</strong> Render live SCADA analytics and predictive vibration alerts on web and mobile dashboards.</li></ul>",
       created_at: new Date().toISOString(),
       status: "Publish"
     },
@@ -146,8 +163,12 @@ const FALLBACK_DATA = {
       id: 2,
       title: "Key Safety Factors in Custom PCC & MCC Panel Engineering",
       slug: "panel-engineering-safety",
-      excerpt: "Understanding CPRI testing, thermal insulation, busbar sizing, and CEIG approval requirements for electrical panels.",
+      category_id: 2,
       category_name: "Electrical",
+      author_name: "Georson Tech Engineering Team",
+      featured_image: "/blogs/panel-engineering-safety.jpg",
+      excerpt: "Understanding CPRI testing, thermal insulation, busbar sizing, and CEIG approval requirements for electrical panels.",
+      content: "<p>Engineering power distribution and motor control centers requires rigorous safety compliance, IP rating certification, and thermal dissipation modeling. Electrical panels must withstand short-circuit stress, prevent arcing faults, and maintain busbar integrity under peak load conditions.</p><h3>Critical Design Specifications</h3><ul><li><strong>Ingress Protection:</strong> Double-gasketed IP54 and IP65 enclosures for dusty or humid factory environments.</li><li><strong>Busbar Sizing:</strong> Electrolytic grade E91E copper busbars with heat-shrinkable insulation sleeves.</li><li><strong>CPRI Certification:</strong> Short-circuit withstand testing up to 50kA for 1 second.</li></ul>",
       created_at: new Date().toISOString(),
       status: "Publish"
     }

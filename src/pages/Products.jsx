@@ -7,6 +7,22 @@ import ServicesTitleImg from '../assets/Services/titleImg.png';
 import '../styles/Products.css';
 import { fetchCollection, getAssetUrl, getYouTubeEmbedUrl } from '../lib/dbHelper';
 
+const DEFAULT_PRODUCT_IMAGE = '/products/default-product.jpg';
+
+function getProductFallbackImage(product = {}) {
+  const text = `${product.slug || ''} ${product.name || ''} ${product.category_name || ''}`.toLowerCase();
+  if (text.includes('panel') || text.includes('pcc') || text.includes('mcc') || text.includes('electrical')) {
+    return '/products/pcc-mcc-panels.jpg';
+  }
+  if (text.includes('iot') || text.includes('iiot') || text.includes('gateway') || text.includes('telemetry') || text.includes('plc') || text.includes('scada')) {
+    return '/products/iiot-telemetry-gateway.jpg';
+  }
+  if (text.includes('spm') || text.includes('workstation') || text.includes('esd') || text.includes('assembly')) {
+    return '/products/spm-workstations.jpg';
+  }
+  return DEFAULT_PRODUCT_IMAGE;
+}
+
 function Products() {
   const { slug } = useParams();
   const navigate = useNavigate();
@@ -172,10 +188,17 @@ function Products() {
                 return (
                   <div key={product.id} className="product-card">
                     <div className="product-card-img" style={{ position: 'relative', height: '220px', background: '#e2e8f0', overflow: 'hidden' }}>
-                      <img 
-                        src={product.image_path ? getAssetUrl(product.image_path) : 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=80&w=400'} 
-                        alt={product.name} 
-                        loading="lazy"
+                      <img
+                        src={product.image_path ? getAssetUrl(product.image_path) : getProductFallbackImage(product)}
+                        alt={product.name}
+                        width={640}
+                        height={400}
+                        loading="eager"
+                        decoding="async"
+                        onError={e => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = getProductFallbackImage(product);
+                        }}
                         style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                       />
                       <span className="product-card-badge" style={{ position: 'absolute', top: '12px', left: '12px', background: '#0093DD', color: '#fff', padding: '4px 10px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>
@@ -303,9 +326,17 @@ function Products() {
 
               {/* Modal Image */}
               <div style={{ height: '260px', width: '100%', background: '#e2e8f0' }}>
-                <img 
-                  src={selectedProduct.image_path ? getAssetUrl(selectedProduct.image_path) : 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=80&w=800'} 
-                  alt={selectedProduct.name} 
+                <img
+                  src={selectedProduct.image_path ? getAssetUrl(selectedProduct.image_path) : getProductFallbackImage(selectedProduct)}
+                  alt={selectedProduct.name}
+                  width={640}
+                  height={400}
+                  loading="eager"
+                  decoding="async"
+                  onError={e => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = getProductFallbackImage(selectedProduct);
+                  }}
                   style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                 />
               </div>

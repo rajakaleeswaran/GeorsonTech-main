@@ -7,7 +7,7 @@ import ServicesTitleImg from '../assets/Services/titleImg.png';
 import SectorsGrid from '../components/Industries/SectorsGrid';
 import EcosystemInteractive from '../components/Industries/EcosystemInteractive';
 import SolutionsTaxonomy from '../components/Industries/SolutionsTaxonomy';
-import { API_BASE_URL, getAssetUrl } from '../lib/api';
+import { fetchCollection, getAssetUrl } from '../lib/dbHelper';
 
 
 function Industries() {
@@ -17,9 +17,8 @@ function Industries() {
     // Scroll to top on load
     window.scrollTo(0, 0);
 
-    // Fetch dynamic products to show related products
-    fetch(`${API_BASE_URL}/products`)
-      .then(res => res.json())
+    // Fetch dynamic products via resilient fallback helper
+    fetchCollection('/products', 'products')
       .then(data => {
         if (Array.isArray(data)) {
           setRelatedProducts(data.slice(0, 3));
@@ -43,7 +42,7 @@ function Industries() {
         <section className="industries-hero" style={{
           position: 'relative',
           padding: '120px 20px',
-          background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.85)), url("https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=80&w=1600") no-repeat center/cover',
+          background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(15, 23, 42, 0.80)), url("/industries/hero.jpg") no-repeat center/cover',
           color: '#ffffff',
           textAlign: 'center',
           borderBottom: '4px solid #0093DD'
@@ -173,8 +172,20 @@ function Industries() {
                     overflow: 'hidden',
                     boxShadow: '0 2px 4px rgba(0,0,0,0.02)'
                   }}>
-                    <div style={{ height: '180px', background: '#f1f5f9' }}>
-                      <img src={getAssetUrl(prod.image_path)} alt={prod.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    <div style={{ height: '180px', background: '#f1f5f9', overflow: 'hidden' }}>
+                      <img
+                        src={prod.image_path ? getAssetUrl(prod.image_path) : '/products/default-product.jpg'}
+                        alt={prod.name}
+                        width={640}
+                        height={400}
+                        loading="lazy"
+                        decoding="async"
+                        onError={e => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = '/products/default-product.jpg';
+                        }}
+                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      />
 
                     </div>
                     <div style={{ padding: '20px' }}>

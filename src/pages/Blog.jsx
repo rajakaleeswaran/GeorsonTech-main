@@ -7,6 +7,19 @@ import BlogTitleImg from '../assets/About/titleImg.png';
 import '../styles/Blog.css';
 import { fetchCollection, getAssetUrl } from '../lib/dbHelper';
 
+const DEFAULT_BLOG_IMAGE = '/blogs/default-blog.jpg';
+
+function getBlogFallbackImage(blog = {}) {
+  const text = `${blog.slug || ''} ${blog.title || ''} ${blog.category_name || ''}`.toLowerCase();
+  if (text.includes('panel') || text.includes('electrical') || text.includes('pcc') || text.includes('mcc')) {
+    return '/blogs/panel-engineering-safety.jpg';
+  }
+  if (text.includes('industry') || text.includes('4.0') || text.includes('automation') || text.includes('iot') || text.includes('iiot')) {
+    return '/blogs/industry-4-0-upgrade.jpg';
+  }
+  return DEFAULT_BLOG_IMAGE;
+}
+
 function Blog() {
   const [blogs, setBlogs] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -136,10 +149,18 @@ function Blog() {
                   <div style={{ marginBottom: '50px' }}>
                     <span className="section-label" style={{ marginBottom: '8px' }}>Recent Article</span>
                     <Link to={`/blog/${featured.slug}`} className="blog-featured" style={{ position: 'relative', display: 'block', borderRadius: '12px', overflow: 'hidden', height: '400px' }}>
-                      <img 
-                        src={featured.featured_image ? getAssetUrl(featured.featured_image) : 'https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?auto=format&fit=crop&q=80&w=800'} 
-                        alt={featured.title} 
-                        className="blog-featured-img" 
+                      <img
+                        src={featured.featured_image ? getAssetUrl(featured.featured_image) : getBlogFallbackImage(featured)}
+                        alt={featured.title}
+                        width={800}
+                        height={450}
+                        loading="eager"
+                        decoding="async"
+                        onError={e => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = getBlogFallbackImage(featured);
+                        }}
+                        className="blog-featured-img"
                         style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                       />
                       <div className="blog-featured-overlay" style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'linear-gradient(to top, rgba(0,0,0,0.9), transparent)', padding: '40px', color: '#fff' }}>
@@ -172,10 +193,17 @@ function Blog() {
                       {olderArticles.slice(0, visibleCount).map(blog => (
                         <Link key={blog.id} to={`/blog/${blog.slug}`} className="blog-card" style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: '12px', overflow: 'hidden', boxShadow: '0 4px 6px rgba(0,0,0,0.03)', display: 'flex', flexDirection: 'column' }}>
                           <div className="blog-card-img" style={{ height: '180px', overflow: 'hidden' }}>
-                            <img 
-                              src={blog.featured_image ? getAssetUrl(blog.featured_image) : 'https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?auto=format&fit=crop&q=80&w=400'} 
-                              alt={blog.title} 
-                              loading="lazy" 
+                            <img
+                              src={blog.featured_image ? getAssetUrl(blog.featured_image) : getBlogFallbackImage(blog)}
+                              alt={blog.title}
+                              width={800}
+                              height={450}
+                              loading="lazy"
+                              decoding="async"
+                              onError={e => {
+                                e.currentTarget.onerror = null;
+                                e.currentTarget.src = getBlogFallbackImage(blog);
+                              }}
                               style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.3s' }}
                             />
                           </div>

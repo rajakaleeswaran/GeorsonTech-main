@@ -3,29 +3,53 @@ import { Link } from 'react-router-dom';
 import { FaArrowRight, FaCogs, FaIndustry, FaBolt, FaTint, FaCar, FaBuilding, FaTools, FaLaptopCode } from 'react-icons/fa';
 import { fetchCollection, getAssetUrl } from '../../lib/dbHelper';
 
-// Curated unique industrial cover images for each sector
-const SECTOR_IMAGES = {
-  'electrical-engineering': 'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&q=80&w=600',
-  'coal-mining-material-handling': 'https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&q=80&w=600',
-  'marine': 'https://images.unsplash.com/photo-1559136555-9303baea8ebd?auto=format&fit=crop&q=80&w=600',
-  'automobile': 'https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&q=80&w=600',
-  'tyre': 'https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&q=80&w=600',
-  'cement': 'https://images.unsplash.com/photo-1541888946425-d0fbb186a5b3?auto=format&fit=crop&q=80&w=600',
-  'pharmaceutical': 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&q=80&w=600',
-  'food-beverage': 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&q=80&w=600',
-  'tool': 'https://images.unsplash.com/photo-1504917599217-d4dc5ebe6122?auto=format&fit=crop&q=80&w=600',
-  'electronics-assembly': 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&q=80&w=600',
-  'solar-renewable-energy': 'https://images.unsplash.com/photo-1509391365360-2e959784a276?auto=format&fit=crop&q=80&w=600',
-  'energy': 'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&q=80&w=600',
-  'materials': 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&q=80&w=600',
-  'industrial-manufacturing': 'https://images.unsplash.com/photo-1581092335397-9583fe92d232?auto=format&fit=crop&q=80&w=600',
-  'consumer-products': 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&q=80&w=600',
-  'healthcare': 'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&q=80&w=600',
-  'information-technology': 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&q=80&w=600',
-  'communication-services': 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&q=80&w=600',
-  'utilities': 'https://images.unsplash.com/photo-1562016600-ece13e8ba570?auto=format&fit=crop&q=80&w=600',
-  'infrastructure-real-estate': 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&q=80&w=600'
+// Local optimized industrial cover images (zero external Unsplash dependency)
+export const SECTOR_IMAGES = {
+  'electrical-engineering': '/industries/electrical.jpg',
+  'coal-mining-material-handling': '/industries/material-handling.jpg',
+  'marine': '/industries/consultancy.jpg',
+  'automobile': '/industries/robotics.jpg',
+  'tyre': '/industries/mechanical.jpg',
+  'cement': '/industries/infrastructure.jpg',
+  'pharmaceutical': '/industries/esd-electronics.jpg',
+  'food-beverage': '/industries/manufacturing.jpg',
+  'tool': '/industries/cnc-tools.jpg',
+  'electronics-assembly': '/industries/esd-electronics.jpg',
+  'solar-renewable-energy': '/industries/utilities.jpg',
+  'energy': '/industries/electrical.jpg',
+  'materials': '/industries/material-handling.jpg',
+  'industrial-manufacturing': '/industries/manufacturing.jpg',
+  'consumer-products': '/industries/showcase.jpg',
+  'healthcare': '/industries/panel-testing.jpg',
+  'information-technology': '/industries/industry-4-0.jpg',
+  'communication-services': '/industries/scada-software.jpg',
+  'utilities': '/industries/utilities.jpg',
+  'infrastructure-real-estate': '/industries/infrastructure.jpg',
+  'automotive': '/industries/robotics.jpg',
+  'process-chemical': '/industries/scada-software.jpg',
 };
+
+export const DEFAULT_INDUSTRY_IMAGE = '/industries/default-industrial.jpg';
+
+export function getSectorFallbackImage(slug = '', name = '') {
+  const cleanSlug = String(slug || '').toLowerCase().trim();
+  const baseSlug = cleanSlug.replace(/-industries$/, '');
+  if (SECTOR_IMAGES[cleanSlug]) return SECTOR_IMAGES[cleanSlug];
+  if (SECTOR_IMAGES[baseSlug]) return SECTOR_IMAGES[baseSlug];
+
+  const text = `${cleanSlug} ${name}`.toLowerCase();
+  if (text.includes('electr') || text.includes('power')) return '/industries/electrical.jpg';
+  if (text.includes('auto') || text.includes('robot')) return '/industries/robotics.jpg';
+  if (text.includes('cement') || text.includes('infra') || text.includes('build')) return '/industries/infrastructure.jpg';
+  if (text.includes('solar') || text.includes('util') || text.includes('energy')) return '/industries/utilities.jpg';
+  if (text.includes('coal') || text.includes('mining') || text.includes('material')) return '/industries/material-handling.jpg';
+  if (text.includes('tool') || text.includes('cnc')) return '/industries/cnc-tools.jpg';
+  if (text.includes('scada') || text.includes('process') || text.includes('chem') || text.includes('comm')) return '/industries/scada-software.jpg';
+  if (text.includes('iot') || text.includes('tech') || text.includes('it')) return '/industries/industry-4-0.jpg';
+  if (text.includes('esd') || text.includes('electro') || text.includes('pharma')) return '/industries/esd-electronics.jpg';
+  if (text.includes('marine') || text.includes('offshore')) return '/industries/consultancy.jpg';
+  return DEFAULT_INDUSTRY_IMAGE;
+}
 
 const DEFAULT_SECTORS = [
   { id: 1, name: "Electrical Engineering Industries", slug: "electrical-engineering", sort_order: 10, icon: <FaBolt />, desc: "Advanced PCC/MCC panels, energy management, and cabling layouts." },
@@ -108,9 +132,10 @@ function SectorsGrid() {
           <div className={gridVariantClass}>
             {displayList.map((ind, idx) => {
               const itemSlug = ind.slug || ind.name?.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-');
+              const fallbackImg = getSectorFallbackImage(itemSlug, ind.name);
               const imgSrc = ind.image_path
                 ? getAssetUrl(ind.image_path)
-                : (SECTOR_IMAGES[itemSlug] || SECTOR_IMAGES['electrical-engineering']);
+                : fallbackImg;
 
               const icon = ind.icon || getSectorIcon(ind.name, itemSlug);
 
@@ -153,13 +178,17 @@ function SectorsGrid() {
                 >
                   {/* Image Container with Zoom effect */}
                   <div style={{ height: '170px', overflow: 'hidden', position: 'relative', background: '#f1f5f9' }}>
-                    <img 
-                      src={imgSrc} 
+                    <img
+                      src={imgSrc || fallbackImg}
                       alt={ind.name}
+                      width={640}
+                      height={360}
                       loading="lazy"
+                      decoding="async"
                       style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                       onError={e => {
-                        e.target.src = SECTOR_IMAGES['electrical-engineering'];
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = fallbackImg;
                       }}
                     />
                     {/* Blue transparent overlay */}

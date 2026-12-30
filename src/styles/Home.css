@@ -967,14 +967,35 @@
 
 .brand-card {
   background: white;
-  padding: 15px 20px;
+  padding: 14px 18px;
   border-radius: 10px;
+  width: 100%;
   height: 80px;
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+  box-sizing: border-box;
   transition: var(--transition);
 }
 
-.brand-card img { max-height: 100%; max-width: 100%; object-fit: contain; }
+.brand-card img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.brand-wordmark-fallback {
+  color: #0f172a;
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-align: center;
+  line-height: 1.25;
+}
+
 .brand-card:hover { transform: translateY(-5px); }

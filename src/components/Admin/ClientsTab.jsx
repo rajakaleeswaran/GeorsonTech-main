@@ -2,17 +2,23 @@ import { getAssetUrl } from '../../lib/api';
 import React, { useState } from 'react';
 import { FaPlus, FaEdit, FaTrash, FaSearch, FaSort, FaImage } from 'react-icons/fa';
 
-const brandImages = import.meta.glob('../../assets/Brands/*.{png,jpg,jpeg}', { eager: true });
+const brandImages = import.meta.glob('../../assets/Brands/*.{png,jpg,jpeg,svg,webp}', { eager: true });
 const brandImageMap = {};
 Object.entries(brandImages).forEach(([path, module]) => {
   const filename = path.split('/').pop().toLowerCase();
+  if (filename === 'titleimg.png') return;
   brandImageMap[filename] = module.default;
 });
 
 function getClientLogoUrl(logoPath) {
   if (!logoPath) return '';
   const clean = String(logoPath).trim();
-  if (clean.startsWith('http://') || clean.startsWith('https://') || clean.startsWith('data:')) {
+  if (
+    clean.startsWith('/brands/') ||
+    clean.startsWith('http://') ||
+    clean.startsWith('https://') ||
+    clean.startsWith('data:')
+  ) {
     return clean;
   }
   const filename = clean.split('/').pop().toLowerCase();

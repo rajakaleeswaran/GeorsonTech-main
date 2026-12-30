@@ -15,8 +15,17 @@ export function getAssetUrl(path, type = 'general') {
 
   let cleanPath = path.replace(/\\/g, '/').trim();
 
-  // If already an absolute HTTP/HTTPS URL or data URL -> return as-is
-  if (cleanPath.startsWith('http://') || cleanPath.startsWith('https://') || cleanPath.startsWith('data:')) {
+  // If already an absolute HTTP/HTTPS URL, data URL, or bundled public asset path -> return as-is
+  if (
+    cleanPath.startsWith('http://') ||
+    cleanPath.startsWith('https://') ||
+    cleanPath.startsWith('data:') ||
+    cleanPath.startsWith('/brands/') ||
+    cleanPath.startsWith('/clients/') ||
+    cleanPath.startsWith('/products/') ||
+    cleanPath.startsWith('/industries/') ||
+    cleanPath.startsWith('/blogs/')
+  ) {
     return cleanPath;
   }
 

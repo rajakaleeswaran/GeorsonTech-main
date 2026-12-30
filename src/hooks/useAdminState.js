@@ -26,16 +26,16 @@ const INITIAL_CLIENTS = [
   { id: 11, name: "RAMCO", category: "Client", status: "Publish", sort_order: 110, logo_path: "uploads/images/RAMCO.jpeg" },
 
   // Global Brands (10)
-  { id: 101, name: "OMRON", category: "Brand", status: "Publish", sort_order: 120, logo_path: "O-001.png" },
-  { id: 102, name: "ORBIT", category: "Brand", status: "Publish", sort_order: 130, logo_path: "O-002.png" },
-  { id: 103, name: "ORTAC", category: "Brand", status: "Publish", sort_order: 140, logo_path: "O-003.png" },
+  { id: 101, name: "OMRON", category: "Brand", status: "Publish", sort_order: 120, logo_path: "/brands/omron.png" },
+  { id: 102, name: "ORBIT", category: "Brand", status: "Publish", sort_order: 130, logo_path: "O-003.png" },
+  { id: 103, name: "ORTAC", category: "Brand", status: "Publish", sort_order: 140, logo_path: "O-004.png" },
   { id: 104, name: "ANCHOR BY PANASONIC", category: "Brand", status: "Publish", sort_order: 150, logo_path: "A-002.png" },
   { id: 105, name: "PHILIPS", category: "Brand", status: "Publish", sort_order: 160, logo_path: "P-001.png" },
   { id: 106, name: "PHOENIX CONTACT", category: "Brand", status: "Publish", sort_order: 170, logo_path: "P-002.png" },
   { id: 107, name: "POLYCAB", category: "Brand", status: "Publish", sort_order: 180, logo_path: "P-004.png" },
   { id: 108, name: "POWERMAT", category: "Brand", status: "Publish", sort_order: 190, logo_path: "P-005.jpg" },
   { id: 109, name: "RITTAL", category: "Brand", status: "Publish", sort_order: 200, logo_path: "R-001.png" },
-  { id: 110, name: "SCHNEIDER ELECTRIC", category: "Brand", status: "Publish", sort_order: 210, logo_path: "S-001.jpg" }
+  { id: 110, name: "SCHNEIDER ELECTRIC", category: "Brand", status: "Publish", sort_order: 210, logo_path: "/brands/schneider-electric.jpg" }
 ];
 
 const INITIAL_SERVICES = [
@@ -70,8 +70,8 @@ const INITIAL_BLOGS = [
     excerpt: "Discover step-by-step strategies for equipping conventional factory machinery with IoT edge gateways and cloud telemetry dashboards.",
     content: "<p>Industrial facilities running legacy relays, PLCs, and standalone instrumentation can achieve digital transformation without complete hardware replacement. By overlaying Industry 4.0 edge gateways, OPC-UA protocols, and cloud telemetry, plant managers gain real-time visibility into machine downtime, overall equipment effectiveness (OEE), and energy consumption metrics.</p><h3>Key Transformation Milestones:</h3><ul><li><strong>Protocol Mapping:</strong> Convert legacy Modbus RTU/ASCII signals into lightweight MQTT JSON payloads.</li><li><strong>Edge Compute:</strong> Deploy edge controllers for local data buffering during network latency spikes.</li><li><strong>Cloud Telemetry:</strong> Render live SCADA analytics and predictive vibration alerts on mobile dashboards.</li></ul>",
     status: "Publish",
-    featured_image: "uploads/images/hero2.png",
-    image_path: "uploads/images/hero2.png",
+    featured_image: "/blogs/industry-4-0-upgrade.jpg",
+    image_path: "/blogs/industry-4-0-upgrade.jpg",
     created_at: new Date().toISOString()
   },
   {
@@ -83,8 +83,8 @@ const INITIAL_BLOGS = [
     excerpt: "Understanding CPRI testing, thermal insulation, busbar sizing, and CEIG approval requirements for electrical panels.",
     content: "<p>Engineering power distribution and motor control centers requires rigorous safety compliance, IP rating certification, and thermal dissipation modeling. Electrical panels must withstand short-circuit stress, prevent arcing faults, and maintain busbar integrity under peak load conditions.</p><h3>Critical Design Specifications:</h3><ul><li><strong>Ingress Protection:</strong> Double-gasketed IP54 and IP65 enclosures for dusty or humid factory environments.</li><li><strong>Busbar Sizing:</strong> Electrolytic grade E91E copper busbars with heat-shrinkable insulation sleeves.</li><li><strong>CPRI Certification:</strong> Short-circuit withstand testing up to 50kA for 1 second.</li></ul>",
     status: "Publish",
-    featured_image: "uploads/images/hero1.png",
-    image_path: "uploads/images/hero1.png",
+    featured_image: "/blogs/panel-engineering-safety.jpg",
+    image_path: "/blogs/panel-engineering-safety.jpg",
     created_at: new Date().toISOString()
   }
 ];

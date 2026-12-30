@@ -8,30 +8,146 @@ import "swiper/css";
 
 import brandBg from "../../assets/Home/goalinnumImg.png";
 
-/* ✅ AUTO IMPORT ALL BRAND IMAGES (as fallback) */
-const images = import.meta.glob("../../assets/Brands/*.{png,jpg,jpeg}", {
+/* Auto-import all local brand logos (excluding section banner titleImg.png) */
+const images = import.meta.glob("../../assets/Brands/*.{png,jpg,jpeg,svg,webp}", {
   eager: true,
 });
 
-const FALLBACK_BRANDS = Object.values(images).map((img) => img.default);
-
 const brandImageMap = {};
+const FALLBACK_BRANDS = [];
+
 Object.entries(images).forEach(([path, module]) => {
   const filename = path.split('/').pop().toLowerCase();
-  brandImageMap[filename] = module.default;
+  if (filename === 'titleimg.png') return;
+  const src = module.default;
+  brandImageMap[filename] = src;
+  FALLBACK_BRANDS.push({
+    name: filename.replace(/\.[^.]+$/, ''),
+    src,
+    width: 180,
+    height: 50,
+  });
 });
 
-function getBrandLogo(b) {
-  if (!b) return '';
-  const path = b.logo_path || '';
-  if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('data:')) {
-    return path;
+/* Optimized local public assets for core global brands (served from /public/brands/) */
+const LOCAL_BRAND_LOGOS = [
+  { match: 'siemens',    name: 'Siemens',             src: '/brands/siemens.jpg',             width: 480, height: 86 },
+  { match: 'schneider',  name: 'Schneider Electric',  src: '/brands/schneider-electric.jpg',  width: 480, height: 142 },
+  { match: 'abb',        name: 'ABB',                 src: '/brands/abb.png',                 width: 348, height: 143 },
+  { match: 'mitsubishi', name: 'Mitsubishi Electric', src: '/brands/mitsubishi-electric.svg', width: 360, height: 80 },
+  { match: 'omron',      name: 'Omron Automation',    src: '/brands/omron.png',               width: 480, height: 100 },
+];
+
+const DEFAULT_BRAND_LIST = LOCAL_BRAND_LOGOS.map((b, idx) => ({
+  id: `local-${idx + 1}`,
+  name: b.name,
+  logo_path: b.src,
+  width: b.width,
+  height: b.height,
+  category: 'Brand',
+  status: 'Publish',
+  sort_order: (idx + 1) * 10,
+}));
+
+function findLocalBrandMeta(name = '') {
+  const lower = String(name).toLowerCase();
+  return LOCAL_BRAND_LOGOS.find((entry) => lower.includes(entry.match)) || null;
+}
+
+function resolveBrandLogo(brand) {
+  if (!brand) return { primary: '', fallback: '', width: 180, height: 50 };
+
+  const localMeta = findLocalBrandMeta(brand.name);
+  const path = (brand.logo_path || '').trim();
+
+  // Direct public / absolute / data URL
+  if (
+    path.startsWith('/brands/') ||
+    path.startsWith('http://') ||
+    path.startsWith('https://') ||
+    path.startsWith('data:')
+  ) {
+    return {
+      primary: path,
+      fallback: localMeta && localMeta.src !== path ? localMeta.src : '',
+      width: brand.width || localMeta?.width || 180,
+      height: brand.height || localMeta?.height || 50,
+    };
   }
-  const filename = path.split('/').pop().toLowerCase();
-  if (brandImageMap[filename]) {
-    return brandImageMap[filename];
+
+  // Filename match against bundled src/assets/Brands/
+  if (path) {
+    const filename = path.split('/').pop().toLowerCase();
+    if (brandImageMap[filename]) {
+      return {
+        primary: brandImageMap[filename],
+        fallback: localMeta?.src || '',
+        width: brand.width || localMeta?.width || 180,
+        height: brand.height || localMeta?.height || 50,
+      };
+    }
+
+    // Remote / Supabase Storage path fallback (only when a path actually exists)
+    const resolvedUrl = getAssetUrl(path);
+    if (resolvedUrl) {
+      return {
+        primary: resolvedUrl,
+        fallback: localMeta?.src || '',
+        width: brand.width || localMeta?.width || 180,
+        height: brand.height || localMeta?.height || 50,
+      };
+    }
   }
-  return getAssetUrl(path);
+
+  // Missing logo_path -> use optimized local brand asset by name match
+  if (localMeta) {
+    return {
+      primary: localMeta.src,
+      fallback: '',
+      width: localMeta.width,
+      height: localMeta.height,
+    };
+  }
+
+  return { primary: '', fallback: '', width: 180, height: 50 };
+}
+
+function BrandLogoCard({ brand }) {
+  const { primary, fallback, width, height } = resolveBrandLogo(brand);
+  const [imgSrc, setImgSrc] = useState(primary || fallback);
+  const [failed, setFailed] = useState(!(primary || fallback));
+
+  useEffect(() => {
+    const next = primary || fallback;
+    setImgSrc(next);
+    setFailed(!next);
+  }, [primary, fallback]);
+
+  const handleError = () => {
+    if (fallback && imgSrc !== fallback) {
+      setImgSrc(fallback);
+    } else {
+      setFailed(true);
+    }
+  };
+
+  return (
+    <div className="brand-card" title={brand.name}>
+      {!failed && imgSrc ? (
+        <img
+          src={imgSrc}
+          alt={brand.name}
+          width={width}
+          height={height}
+          loading="eager"
+          decoding="async"
+          onError={handleError}
+        />
+      ) : (
+        <span className="brand-wordmark-fallback">{brand.name}</span>
+      )}
+    </div>
+  );
 }
 
 function DealWithBrand() {
@@ -70,6 +186,18 @@ function DealWithBrand() {
       .catch(err => console.error("Failed to load slider brands:", err));
   }, []);
 
+  const slides = dbBrands.length > 0
+    ? dbBrands
+    : (DEFAULT_BRAND_LIST.length > 0 ? DEFAULT_BRAND_LIST : FALLBACK_BRANDS.map((f, i) => ({
+        id: `asset-${i}`,
+        name: f.name,
+        logo_path: f.src,
+        width: f.width,
+        height: f.height,
+      })));
+
+  const canLoopDesktop = slides.length > 5;
+
   return (
     <section
       className="brand-section"
@@ -81,46 +209,39 @@ function DealWithBrand() {
         <div className="brand-slider">
           <Swiper
             modules={[Autoplay]}
-            spaceBetween={30}
-            slidesPerView={5}
-            slidesPerGroup={5}
-            loop={true}
-            autoplay={{
-              delay: 2500,
-              disableOnInteraction: false,
-            }}
+            spaceBetween={24}
+            slidesPerView={Math.min(5, slides.length)}
+            slidesPerGroup={1}
+            loop={canLoopDesktop}
+            watchSlidesProgress={true}
+            autoplay={
+              slides.length > 2
+                ? { delay: 2500, disableOnInteraction: false }
+                : false
+            }
             breakpoints={{
               1024: {
-                slidesPerView: 5,
-                slidesPerGroup: 5,
+                slidesPerView: Math.min(5, slides.length),
+                slidesPerGroup: canLoopDesktop ? 5 : 1,
+                loop: canLoopDesktop,
               },
               768: {
-                slidesPerView: 3,
-                slidesPerGroup: 3,
+                slidesPerView: Math.min(3, slides.length),
+                slidesPerGroup: 1,
+                loop: slides.length > 3,
               },
-              480: {
-                slidesPerView: 2,
-                slidesPerGroup: 2,
+              0: {
+                slidesPerView: Math.min(2, slides.length),
+                slidesPerGroup: 1,
+                loop: slides.length > 2,
               },
             }}
           >
-            {dbBrands.length > 0 ? (
-              dbBrands.map((b, index) => (
-                <SwiperSlide key={b.id || index}>
-                  <div className="brand-card">
-                    <img src={getBrandLogo(b)} alt={b.name} />
-                  </div>
-                </SwiperSlide>
-              ))
-            ) : (
-              FALLBACK_BRANDS.map((logo, index) => (
-                <SwiperSlide key={index}>
-                  <div className="brand-card">
-                    <img src={logo} alt={`brand-${index}`} />
-                  </div>
-                </SwiperSlide>
-              ))
-            )}
+            {slides.map((brand, index) => (
+              <SwiperSlide key={brand.id || `${brand.name}-${index}`}>
+                <BrandLogoCard brand={brand} />
+              </SwiperSlide>
+            ))}
           </Swiper>
         </div>
       </div>

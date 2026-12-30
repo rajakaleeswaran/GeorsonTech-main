@@ -5,19 +5,106 @@ import "../../styles/Clients.css";
 import TitleBar from "../TitleBar";
 import ClientsTitleImg from "../../assets/Clients/titleImg.png";
 
+const LOCAL_CLIENT_LOGOS = {
+  abb:       { src: '/clients/abb.png',       width: 348, height: 143 },
+  airtronic: { src: '/clients/airtronic.jpg', width: 140, height: 140 },
+  barga:     { src: '/clients/barga.jpg',     width: 140, height: 140 },
+  chakr:     { src: '/clients/chakr.png',     width: 140, height: 140 },
+  drmilton:  { src: '/clients/drmilton.jpg',  width: 140, height: 140 },
+  gilbarco:  { src: '/clients/gilbarco.png',  width: 320, height: 72 },
+  lecs:      { src: '/clients/lecs.jpg',      width: 193, height: 75 },
+  marcus:    { src: '/clients/marcus.jpg',    width: 140, height: 140 },
+  norbar:    { src: '/clients/norbar.png',    width: 320, height: 130 },
+  radiant:   { src: '/clients/radiant.png',   width: 280, height: 58 },
+  ramco:     { src: '/clients/ramco.jpg',     width: 140, height: 140 },
+};
+
+function findLocalClientMeta(name = '') {
+  const key = String(name).toLowerCase().replace(/[^a-z0-9]/g, '');
+  for (const [k, meta] of Object.entries(LOCAL_CLIENT_LOGOS)) {
+    if (key.includes(k)) return meta;
+  }
+  return null;
+}
+
 const FALLBACK_CLIENTS = [
-  { id: 1, name: "ABB", logo_path: "uploads/images/ABB.png" },
-  { id: 2, name: "AIRTRONIC", logo_path: "uploads/images/AIRTRONIC.jpeg" },
-  { id: 3, name: "BARGA", logo_path: "uploads/images/BARGA.jpeg" },
-  { id: 4, name: "CHAKR", logo_path: "uploads/images/CHAKR.png" },
-  { id: 5, name: "DRMILTON", logo_path: "uploads/images/DRMILTON.jpeg" },
-  { id: 6, name: "GILBARCO", logo_path: "uploads/images/GILBARCO.png" },
-  { id: 7, name: "LECS", logo_path: "uploads/images/LECS.jpg" },
-  { id: 8, name: "MARCUS", logo_path: "uploads/images/MARCUS.jpeg" },
-  { id: 9, name: "NORBAR", logo_path: "uploads/images/NORBAR.png" },
-  { id: 10, name: "RADIANT", logo_path: "uploads/images/RADIANT.png" },
-  { id: 11, name: "RAMCO", logo_path: "uploads/images/RAMCO.jpeg" }
+  { id: 1, name: "ABB",       logo_path: "/clients/abb.png" },
+  { id: 2, name: "AIRTRONIC", logo_path: "/clients/airtronic.jpg" },
+  { id: 3, name: "BARGA",     logo_path: "/clients/barga.jpg" },
+  { id: 4, name: "CHAKR",     logo_path: "/clients/chakr.png" },
+  { id: 5, name: "DRMILTON",  logo_path: "/clients/drmilton.jpg" },
+  { id: 6, name: "GILBARCO",  logo_path: "/clients/gilbarco.png" },
+  { id: 7, name: "LECS",      logo_path: "/clients/lecs.jpg" },
+  { id: 8, name: "MARCUS",    logo_path: "/clients/marcus.jpg" },
+  { id: 9, name: "NORBAR",    logo_path: "/clients/norbar.png" },
+  { id: 10, name: "RADIANT",  logo_path: "/clients/radiant.png" },
+  { id: 11, name: "RAMCO",    logo_path: "/clients/ramco.jpg" }
 ];
+
+function ClientLogoCard({ client }) {
+  const meta = findLocalClientMeta(client.name);
+  const rawPath = (client.logo_path || '').trim();
+  const resolved = rawPath ? getAssetUrl(rawPath) : '';
+  const initialSrc = meta && (!resolved || rawPath.startsWith('uploads/')) ? meta.src : (resolved || meta?.src || '');
+  const fallbackSrc = meta && meta.src !== initialSrc ? meta.src : '';
+  const [imgSrc, setImgSrc] = useState(initialSrc);
+  const [failed, setFailed] = useState(!initialSrc);
+
+  useEffect(() => {
+    setImgSrc(initialSrc);
+    setFailed(!initialSrc);
+  }, [initialSrc]);
+
+  const handleError = () => {
+    if (fallbackSrc && imgSrc !== fallbackSrc) {
+      setImgSrc(fallbackSrc);
+    } else {
+      setFailed(true);
+    }
+  };
+
+  return (
+    <div
+      className="clients-card"
+      title={client.name}
+      style={{
+        background: '#ffffff',
+        border: '1px solid #e2e8f0',
+        borderRadius: '8px',
+        height: '100px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '15px',
+        boxShadow: '0 2px 4px rgba(0,0,0,0.02)',
+        overflow: 'hidden'
+      }}
+    >
+      {!failed && imgSrc ? (
+        <img
+          src={imgSrc}
+          alt={client.name}
+          width={meta?.width || 160}
+          height={meta?.height || 70}
+          loading="eager"
+          decoding="async"
+          onError={handleError}
+          style={{
+            width: 'auto',
+            height: 'auto',
+            maxWidth: '100%',
+            maxHeight: '100%',
+            objectFit: 'contain'
+          }}
+        />
+      ) : (
+        <span style={{ color: '#0f172a', fontWeight: 700, fontSize: '13px', textAlign: 'center', letterSpacing: '0.4px' }}>
+          {client.name}
+        </span>
+      )}
+    </div>
+  );
+}
 
 const INDUSTRIES = [
   { icon: <FaIndustry />, title: "Manufacturing", desc: "Automating shop floors, assembly lines, and material handling systems." },
@@ -100,31 +187,7 @@ function ClientsBody() {
           </div>
           <div className="clients-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '20px' }}>
             {clients.map((client, index) => (
-              <div
-                className="clients-card"
-                key={client.id || index}
-                style={{
-                  background: '#ffffff',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: '8px',
-                  height: '100px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  padding: '15px',
-                  boxShadow: '0 2px 4px rgba(0,0,0,0.02)'
-                }}
-              >
-                <img 
-                  src={getAssetUrl(client.logo_path)} 
-                  alt={client.name} 
-                  style={{
-                    maxWidth: '100%',
-                    maxHeight: '100%',
-                    objectFit: 'contain'
-                  }}
-                />
-              </div>
+              <ClientLogoCard key={client.id || index} client={client} />
             ))}
           </div>
         </div>
