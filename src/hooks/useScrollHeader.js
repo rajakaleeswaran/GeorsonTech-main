@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 const DEFAULT_ENTER_THRESHOLD = 80;
 const DEFAULT_EXIT_THRESHOLD = 24;
@@ -9,6 +9,7 @@ const DEFAULT_EXIT_THRESHOLD = 24;
  *
  * - Enters scrolled state when scrollY > enterThreshold (default 80)
  * - Exits scrolled state when scrollY < exitThreshold (default 24)
+ * - Avoids redundant state updates/re-renders while inside the hysteresis band.
  */
 export function useScrollHeader({
   enterThreshold = DEFAULT_ENTER_THRESHOLD,
@@ -19,6 +20,7 @@ export function useScrollHeader({
     const y = Math.max(0, window.scrollY || window.pageYOffset || 0);
     return y > enterThreshold;
   });
+  const isScrolledRef = useRef(isScrolled);
 
   useEffect(() => {
     let rafId = null;
@@ -26,11 +28,14 @@ export function useScrollHeader({
     const update = () => {
       rafId = null;
       const y = Math.max(0, window.scrollY || window.pageYOffset || 0);
-      setIsScrolled((prev) => {
-        if (!prev && y > enterThreshold) return true;
-        if (prev && y < exitThreshold) return false;
-        return prev;
-      });
+      const next = isScrolledRef.current
+        ? y >= exitThreshold
+        : y > enterThreshold;
+
+      if (next !== isScrolledRef.current) {
+        isScrolledRef.current = next;
+        setIsScrolled(next);
+      }
     };
 
     const handleScroll = () => {
@@ -38,7 +43,7 @@ export function useScrollHeader({
       rafId = window.requestAnimationFrame(update);
     };
 
-    // Sync initial state in case the page opens scrolled down
+    // Sync once on mount in case initial scroll position differs
     update();
 
     window.addEventListener('scroll', handleScroll, { passive: true });

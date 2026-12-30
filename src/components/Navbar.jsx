@@ -23,13 +23,16 @@ function Navbar() {
     const navEl = navRef.current;
 
     const syncHeights = () => {
-      const topbarHeight = topbarEl ? topbarEl.getBoundingClientRect().height : 30;
-      const navHeight = navEl ? navEl.getBoundingClientRect().height : 80;
-      const topbarMaxHeight = Math.ceil(topbarHeight + 6);
-      const expandedHeaderHeight = Math.round(topbarHeight + navHeight);
+      const topbarHeight = topbarEl
+        ? Math.ceil(topbarEl.getBoundingClientRect().height)
+        : 30;
+      const navHeight = navEl
+        ? Math.round(navEl.getBoundingClientRect().height)
+        : 80;
+      const expandedHeaderHeight = topbarHeight + navHeight;
 
-      root.style.setProperty('--topbar-max-height', `${topbarMaxHeight}px`);
-      root.style.setProperty('--navbar-height', `${Math.round(navHeight)}px`);
+      root.style.setProperty('--topbar-height', `${topbarHeight}px`);
+      root.style.setProperty('--navbar-height', `${navHeight}px`);
       root.style.setProperty('--header-height', `${expandedHeaderHeight}px`);
     };
 

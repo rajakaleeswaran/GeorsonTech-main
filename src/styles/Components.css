@@ -5,10 +5,11 @@
 
 /* ─── Header Layout Tokens & Content Offset ─── */
 :root {
-  --topbar-max-height: 36px; /* fallback; synced slightly above measured bar height */
+  --topbar-height: 30px;  /* exact expanded height; synced via ResizeObserver */
   --navbar-height: 80px;
-  --header-height: 110px;    /* fallback: TopBar(30px) + Navbar(80px) */
+  --header-height: 110px; /* fallback: TopBar(30px) + Navbar(80px) */
   --header-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --header-duration: 220ms;
 }
 
 html {
@@ -37,27 +38,30 @@ html {
    ============================================================ */
 .topbar {
   width: 100%;
-  max-height: var(--topbar-max-height);
+  height: var(--topbar-height);
   opacity: 1;
-  transform: translateY(0);
+  visibility: visible;
   overflow: hidden;
   background: var(--gradient-primary);
   color: #fff;
   font-size: 12px;
   position: relative;
   z-index: 2;
-  will-change: max-height, opacity, transform;
   transition:
-    max-height 250ms var(--header-ease),
-    transform 250ms var(--header-ease),
-    opacity 180ms var(--header-ease);
+    height var(--header-duration) var(--header-ease),
+    opacity 180ms var(--header-ease),
+    visibility 0s linear 0s;
 }
 
 .topbar.scrolled {
-  max-height: 0;
+  height: 0;
   opacity: 0;
-  transform: translateY(-8px);
+  visibility: hidden;
   pointer-events: none;
+  transition:
+    height var(--header-duration) var(--header-ease),
+    opacity 150ms var(--header-ease),
+    visibility 0s linear var(--header-duration);
 }
 
 .topbar-inner {
@@ -69,6 +73,19 @@ html {
   justify-content: space-between;
   align-items: center;
   gap: 10px;
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    transform var(--header-duration) var(--header-ease),
+    opacity 180ms var(--header-ease);
+}
+
+.topbar.scrolled .topbar-inner {
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    transform var(--header-duration) var(--header-ease),
+    opacity 140ms var(--header-ease);
 }
 
 .topbar-left, .topbar-right {
@@ -145,17 +162,23 @@ html {
   padding: 0 5%;
   box-sizing: border-box;
   box-shadow: 0 4px 20px rgba(0,0,0,0.15);
-  transition: box-shadow 250ms var(--header-ease);
+  transition: box-shadow var(--header-duration) var(--header-ease);
 }
 
 .navbar-container.scrolled {
-  box-shadow: 0 4px 25px rgba(0,119,204,0.35);
+  box-shadow: 0 4px 24px rgba(0,119,204,0.28);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .topbar,
+  .topbar.scrolled,
+  .topbar-inner,
+  .topbar.scrolled .topbar-inner,
   .navbar-container {
     transition: none;
+  }
+  .topbar.scrolled .topbar-inner {
+    transform: none;
   }
 }
 
