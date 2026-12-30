@@ -5,7 +5,7 @@ import { Link, useParams, useNavigate } from 'react-router-dom';
 import TitleBar from '../components/TitleBar';
 import ServicesTitleImg from '../assets/Services/titleImg.png';
 import '../styles/Products.css';
-import { fetchCollection, getAssetUrl, getYouTubeEmbedUrl } from '../lib/dbHelper';
+import { fetchCollection, getCachedCollection, getAssetUrl, getYouTubeEmbedUrl } from '../lib/dbHelper';
 
 const DEFAULT_PRODUCT_IMAGE = '/products/default-product.jpg';
 
@@ -23,43 +23,56 @@ function getProductFallbackImage(product = {}) {
   return DEFAULT_PRODUCT_IMAGE;
 }
 
+function enrichProducts(prodList = [], catList = []) {
+  return prodList.map(p => {
+    const matchedCat = catList.find(c =>
+      String(c.id) === String(p.category_id) ||
+      c.name?.toLowerCase() === String(p.category_id).toLowerCase() ||
+      c.slug?.toLowerCase() === String(p.category_id).toLowerCase()
+    );
+    const brochure = p.pdf_brochure_path || p.brochure_path || null;
+    return {
+      ...p,
+      pdf_brochure_path: brochure,
+      brochure_path: brochure,
+      category_name: p.category_name || (matchedCat ? matchedCat.name : (p.category_id ? String(p.category_id) : 'General'))
+    };
+  });
+}
+
 function Products() {
   const { slug } = useParams();
   const navigate = useNavigate();
 
-  const [products, setProducts] = useState([]);
-  const [categories, setCategories] = useState([]);
+  const initialCats = getCachedCollection('product_categories');
+  const initialProducts = enrichProducts(getCachedCollection('products'), initialCats);
+
+  const [products, setProducts] = useState(initialProducts);
+  const [categories, setCategories] = useState(
+    initialCats.length > 0 ? ["All", ...initialCats.map(cat => cat.name)] : ["All"]
+  );
   const [activeCategory, setActiveCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [loading, setLoading] = useState(initialProducts.length === 0);
+  const [selectedProduct, setSelectedProduct] = useState(() =>
+    slug ? (initialProducts.find(p => p.slug === slug || String(p.id) === String(slug)) || null) : null
+  );
 
   useEffect(() => {
-    let catList = [];
-    fetchCollection('/products/categories', 'product_categories')
-      .then(catData => {
-        if (Array.isArray(catData)) {
-          catList = catData;
+    let active = true;
+    // Fetch categories and products in parallel (stale-while-revalidate)
+    Promise.all([
+      fetchCollection('/products/categories', 'product_categories'),
+      fetchCollection('/products', 'products')
+    ])
+      .then(([catData, prodData]) => {
+        if (!active) return;
+        const catList = Array.isArray(catData) && catData.length > 0 ? catData : initialCats;
+        if (Array.isArray(catData) && catData.length > 0) {
           setCategories(["All", ...catData.map(cat => cat.name)]);
         }
-        return fetchCollection('/products', 'products');
-      })
-      .then(prodData => {
-        if (Array.isArray(prodData)) {
-          const enriched = prodData.map(p => {
-            const matchedCat = catList.find(c =>
-              String(c.id) === String(p.category_id) ||
-              c.name?.toLowerCase() === String(p.category_id).toLowerCase() ||
-              c.slug?.toLowerCase() === String(p.category_id).toLowerCase()
-            );
-            const brochure = p.pdf_brochure_path || p.brochure_path || null;
-            return {
-              ...p,
-              pdf_brochure_path: brochure,
-              brochure_path: brochure,
-              category_name: p.category_name || (matchedCat ? matchedCat.name : (p.category_id ? String(p.category_id) : 'General'))
-            };
-          });
+        if (Array.isArray(prodData) && prodData.length > 0) {
+          const enriched = enrichProducts(prodData, catList);
           setProducts(enriched);
 
           // Auto-select product if slug route parameter is present
@@ -70,7 +83,11 @@ function Products() {
         }
       })
       .catch(err => console.error("Failed to fetch products or categories:", err))
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => { active = false; };
   }, [slug]);
 
   const filtered = useMemo(() => {

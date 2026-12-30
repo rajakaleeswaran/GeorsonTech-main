@@ -4,9 +4,18 @@
  * Checks if local backend is active; if down (e.g. live on Vercel), fallback queries Supabase.
  */
 import { supabase } from './supabase';
-import { API_BASE_URL as API_BASE, getAssetUrl, getYouTubeEmbedUrl } from './api';
+import {
+  API_BASE_URL as API_BASE,
+  getAssetUrl,
+  getYouTubeEmbedUrl,
+  shouldUseLocalBackend,
+  fetchWithTimeout,
+} from './api';
 
 export { getAssetUrl, getYouTubeEmbedUrl };
+
+const memoryCache = new Map();
+const inflightRequests = new Map();
 
 
 const FALLBACK_DATA = {
@@ -139,6 +148,12 @@ const FALLBACK_DATA = {
     { id: 4, name: "Mitsubishi Electric", category: "Brand", status: "Publish", sort_order: 40, logo_path: "/brands/mitsubishi-electric.svg" },
     { id: 5, name: "Omron Automation", category: "Brand", status: "Publish", sort_order: 50, logo_path: "/brands/omron.png" }
   ],
+  product_categories: [
+    { id: 1, name: "Panels", slug: "panels" },
+    { id: 2, name: "IIoT Gateways", slug: "iiot-gateways" },
+    { id: 3, name: "Special Purpose Machines", slug: "special-purpose-machines" },
+    { id: 4, name: "Automation Components", slug: "automation-components" }
+  ],
   blog_categories: [
     { id: 1, name: "Automation", slug: "automation" },
     { id: 2, name: "Electrical", slug: "electrical" },
@@ -176,61 +191,105 @@ const FALLBACK_DATA = {
 };
 
 /**
- * Perform a fetch to the backend or fallback to Supabase / local CMS cache / defaults
+ * Synchronously return the best immediately available collection data
+ * (in-memory session cache -> localStorage CMS cache -> embedded fallback defaults)
+ * so pages render instantaneously with zero blank loading flashes.
  */
-export async function fetchCollection(endpoint, supabaseTable, selectQuery = '*') {
-  let localCache = [];
+export function getCachedCollection(supabaseTable) {
+  if (memoryCache.has(supabaseTable)) {
+    return memoryCache.get(supabaseTable);
+  }
   try {
     const cached = localStorage.getItem(`cms_cache_${supabaseTable}`);
     if (cached) {
       const parsed = JSON.parse(cached);
-      if (Array.isArray(parsed)) localCache = parsed;
-    }
-  } catch (_) {}
-
-  // 1. Try local Express backend
-  try {
-    const res = await fetch(`${API_BASE}${endpoint}`);
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data) && data.length > 0) {
-        const map = new Map();
-        data.forEach(item => map.set(String(item.id), item));
-        localCache.forEach(item => map.set(String(item.id), item));
-        const merged = Array.from(map.values());
-        try { localStorage.setItem(`cms_cache_${supabaseTable}`, JSON.stringify(merged)); } catch (_) {}
-        return merged;
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        memoryCache.set(supabaseTable, parsed);
+        return parsed;
       }
     }
-  } catch (err) {
-    console.warn(`Local backend down for ${endpoint}. Querying cloud DB.`);
+  } catch (_) {}
+  return FALLBACK_DATA[supabaseTable] || [];
+}
+
+/**
+ * Perform a deduplicated, fast fetch:
+ * - Only queries local Express backend when shouldUseLocalBackend() is true (with 1.5s timeout).
+ * - On Vercel/production, queries Supabase directly (zero stall on http://localhost:5000).
+ * - Falls back to localStorage CMS cache -> embedded FALLBACK_DATA.
+ */
+export async function fetchCollection(endpoint, supabaseTable, selectQuery = '*') {
+  const inflightKey = `${supabaseTable}:${endpoint}:${selectQuery}`;
+  if (inflightRequests.has(inflightKey)) {
+    return inflightRequests.get(inflightKey);
   }
 
-  // 2. Supabase fallback
-  try {
-    const { data, error } = await supabase
-      .from(supabaseTable)
-      .select(selectQuery);
-    
-    if (!error && Array.isArray(data) && data.length > 0) {
+  const task = (async () => {
+    let localCache = [];
+    try {
+      const cached = localStorage.getItem(`cms_cache_${supabaseTable}`);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed)) localCache = parsed;
+      }
+    } catch (_) {}
+
+    const mergeAndCache = (data) => {
       const map = new Map();
       data.forEach(item => map.set(String(item.id), item));
       localCache.forEach(item => map.set(String(item.id), item));
       const merged = Array.from(map.values());
+      memoryCache.set(supabaseTable, merged);
       try { localStorage.setItem(`cms_cache_${supabaseTable}`, JSON.stringify(merged)); } catch (_) {}
       return merged;
+    };
+
+    // 1. Try local Express backend only when reachable (skips localhost in production)
+    if (shouldUseLocalBackend()) {
+      try {
+        const res = await fetchWithTimeout(`${API_BASE}${endpoint}`, {}, 1500);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0) {
+            return mergeAndCache(data);
+          }
+        }
+      } catch (_) {
+        // Local backend offline or timed out — fall through to Supabase
+      }
     }
-  } catch (e) {
-    console.warn(`Supabase fallback unavailable for ${supabaseTable}`);
-  }
 
-  // 3. Local persistent CMS cache fallback (ensures user updates stick after refresh)
-  if (localCache.length > 0) {
-    return localCache;
-  }
+    // 2. Supabase cloud DB
+    try {
+      const { data, error } = await supabase
+        .from(supabaseTable)
+        .select(selectQuery);
 
-  // 4. Return static fallback collection if backend and cloud DB are unpopulated
-  return FALLBACK_DATA[supabaseTable] || [];
+      if (!error && Array.isArray(data) && data.length > 0) {
+        return mergeAndCache(data);
+      }
+    } catch (_) {
+      // Supabase unreachable — fall through to cache/defaults
+    }
+
+    // 3. Local persistent CMS cache fallback
+    if (localCache.length > 0) {
+      memoryCache.set(supabaseTable, localCache);
+      return localCache;
+    }
+
+    // 4. Embedded static fallback collection
+    const fallback = FALLBACK_DATA[supabaseTable] || [];
+    memoryCache.set(supabaseTable, fallback);
+    return fallback;
+  })();
+
+  inflightRequests.set(inflightKey, task);
+  try {
+    return await task;
+  } finally {
+    inflightRequests.delete(inflightKey);
+  }
 }
 
 
@@ -240,18 +299,20 @@ export async function fetchCollection(endpoint, supabaseTable, selectQuery = '*'
 export async function submitEnquiry(enquiryForm) {
   let backendSuccess = false;
 
-  // 1. Try local Express backend first
-  try {
-    const res = await fetch(`${API_BASE}/enquiry`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(enquiryForm)
-    });
-    if (res.ok) {
-      backendSuccess = true;
+  // 1. Try local Express backend only when reachable (avoids stalling on localhost in production)
+  if (shouldUseLocalBackend()) {
+    try {
+      const res = await fetchWithTimeout(`${API_BASE}/enquiry`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(enquiryForm)
+      }, 3000);
+      if (res.ok) {
+        backendSuccess = true;
+      }
+    } catch (err) {
+      console.log('Local backend is offline or failed during enquiry submission.');
     }
-  } catch (err) {
-    console.log('Local backend is offline or failed during enquiry submission.');
   }
 
   if (backendSuccess) {

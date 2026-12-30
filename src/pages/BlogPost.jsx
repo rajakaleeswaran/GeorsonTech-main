@@ -4,8 +4,8 @@ import { useParams, Link } from 'react-router-dom';
 import { FaCalendarAlt, FaClock, FaUser, FaArrowLeft, FaLinkedinIn, FaFacebookF, FaEnvelope } from 'react-icons/fa';
 import '../styles/Blog.css';
 import { supabase } from '../lib/supabase';
-import { fetchCollection, getAssetUrl } from '../lib/dbHelper';
-import { API_BASE_URL } from '../lib/api';
+import { fetchCollection, getCachedCollection, getAssetUrl } from '../lib/dbHelper';
+import { API_BASE_URL, shouldUseLocalBackend, fetchWithTimeout } from '../lib/api';
 
 const DEFAULT_BLOG_IMAGE = '/blogs/default-blog.jpg';
 
@@ -41,37 +41,43 @@ function sanitizeHtml(html = '') {
 
 function BlogPost() {
   const { slug } = useParams();
-  const [post, setPost] = useState(null);
-  const [related, setRelated] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const findBySlug = (list) =>
+    list.find(b =>
+      b.slug === slug ||
+      String(b.id) === String(slug) ||
+      (b.title && b.title.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-') === slug)
+    ) || null;
+
+  const initialList = getCachedCollection('blogs');
+  const initialPost = findBySlug(initialList);
+  const initialRelated = initialPost
+    ? initialList.filter(b => b.slug !== (initialPost.slug || slug) && (!b.status || b.status === 'Publish')).slice(0, 2)
+    : [];
+
+  const [post, setPost] = useState(initialPost);
+  const [related, setRelated] = useState(initialRelated);
+  const [loading, setLoading] = useState(!initialPost);
 
   useEffect(() => {
     let isMounted = true;
 
     const fetchPostDetails = async () => {
       let matchedPost = null;
-      let allBlogList = [];
+      let allBlogList = getCachedCollection('blogs');
 
-      // 1. Try local CMS cache first (saved by Admin)
-      try {
-        const cachedStr = localStorage.getItem('cms_cache_blogs');
-        if (cachedStr) {
-          const cached = JSON.parse(cachedStr);
-          if (Array.isArray(cached) && cached.length > 0) {
-            allBlogList = cached;
-            matchedPost = cached.find(b => 
-              b.slug === slug || 
-              String(b.id) === String(slug) ||
-              (b.title && b.title.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-') === slug)
-            );
-          }
-        }
-      } catch (_) {}
+      // 1. Check cached list first (instant open)
+      if (Array.isArray(allBlogList) && allBlogList.length > 0) {
+        matchedPost = allBlogList.find(b =>
+          b.slug === slug ||
+          String(b.id) === String(slug) ||
+          (b.title && b.title.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-') === slug)
+        );
+      }
 
-      // 2. Attempt local backend fetch
-      if (!matchedPost) {
+      // 2. Attempt local backend fetch only when reachable (never block Vercel on localhost)
+      if (!matchedPost && shouldUseLocalBackend()) {
         try {
-          const res = await fetch(`${API_BASE_URL}/blogs/${slug}`);
+          const res = await fetchWithTimeout(`${API_BASE_URL}/blogs/${slug}`, {}, 1500);
           if (res.ok) {
             matchedPost = await res.json();
           }

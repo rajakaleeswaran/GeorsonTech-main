@@ -4,6 +4,35 @@ export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localho
 export const UPLOADS_BASE_URL = import.meta.env.VITE_UPLOADS_BASE_URL || 'http://localhost:5000';
 
 /**
+ * Returns true only when the Express backend should be called:
+ * - A non-localhost API URL was explicitly configured, OR
+ * - Both the API URL and the running browser origin are localhost/127.0.0.1.
+ * Prevents production Vercel visitors from stalling on unreachable http://localhost:5000.
+ */
+export function shouldUseLocalBackend() {
+  const isLocalApi = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(API_BASE_URL);
+  if (!isLocalApi) return true;
+  if (typeof window === 'undefined') return false;
+  return /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
+}
+
+/**
+ * fetch() wrapper with an AbortController timeout so offline backends fail fast.
+ */
+export async function fetchWithTimeout(url, options = {}, timeoutMs = 1500) {
+  if (typeof AbortController === 'undefined') {
+    return fetch(url, options);
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
  * Resolves full asset URL for uploaded files, resumes, or remote image URLs.
  * Always prioritizes direct public Supabase Storage URLs.
  * @param {string} path

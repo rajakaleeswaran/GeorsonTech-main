@@ -2,34 +2,53 @@ import React, { useState, useEffect } from "react";
 import { FaCheckCircle, FaFilePdf, FaEnvelope, FaSearch, FaInfoCircle, FaTimes } from "react-icons/fa";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import "../../styles/Services.css";
-import { fetchCollection, getAssetUrl } from "../../lib/dbHelper";
+import { fetchCollection, getCachedCollection, getAssetUrl } from "../../lib/dbHelper";
+
+function getServiceFallbackImage(svc = {}) {
+  const text = `${svc.slug || ''} ${svc.title || ''} ${svc.name || ''}`.toLowerCase();
+  if (text.includes('panel') || text.includes('electrical')) return '/industries/electrical.jpg';
+  if (text.includes('iot') || text.includes('iiot')) return '/industries/industry-4-0.jpg';
+  if (text.includes('consult') || text.includes('audit')) return '/industries/consultancy.jpg';
+  if (text.includes('manufactur')) return '/industries/manufacturing.jpg';
+  if (text.includes('automation')) return '/industries/automation.jpg';
+  return '/industries/default-industrial.jpg';
+}
 
 function ServicesBody() {
   const { slug } = useParams();
   const navigate = useNavigate();
 
-  const [services, setServices] = useState([]);
+  const initialServices = [...getCachedCollection('services')]
+    .sort((a, b) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0));
+
+  const [services, setServices] = useState(initialServices);
   const [search, setSearch] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [selectedService, setSelectedService] = useState(null);
+  const [loading, setLoading] = useState(initialServices.length === 0);
+  const [selectedService, setSelectedService] = useState(() =>
+    slug ? (initialServices.find(s => s.slug === slug || String(s.id) === String(slug)) || null) : null
+  );
 
   useEffect(() => {
+    let active = true;
     fetchCollection('/services', 'services')
       .then(data => {
-        if (Array.isArray(data)) {
-          // Sort strictly by sort_order ascending (1, 10, 20, 30, 40, 50, 60)
-          const sorted = [...data].sort((a, b) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0));
-          setServices(sorted);
+        if (!active || !Array.isArray(data)) return;
+        // Sort strictly by sort_order ascending (1, 10, 20, 30, 40, 50, 60)
+        const sorted = [...data].sort((a, b) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0));
+        setServices(sorted);
 
-          // Auto-open modal if slug route param is present
-          if (slug) {
-            const match = sorted.find(s => s.slug === slug || String(s.id) === String(slug));
-            if (match) setSelectedService(match);
-          }
+        // Auto-open modal if slug route param is present
+        if (slug) {
+          const match = sorted.find(s => s.slug === slug || String(s.id) === String(slug));
+          if (match) setSelectedService(match);
         }
       })
       .catch(err => console.error("Failed to fetch services:", err))
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => { active = false; };
   }, [slug]);
 
   // Filter based on search query safely handling title or name
@@ -132,9 +151,17 @@ function ServicesBody() {
                   >
                     {/* Service Image */}
                     <div style={{ height: '200px', width: '100%', overflow: 'hidden', background: '#e2e8f0' }}>
-                      <img 
-                        src={svc.image_path ? getAssetUrl(svc.image_path) : 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&q=80&w=600'} 
-                        alt={svc.title} 
+                      <img
+                        src={svc.image_path ? getAssetUrl(svc.image_path) : getServiceFallbackImage(svc)}
+                        alt={svc.title}
+                        width={640}
+                        height={360}
+                        loading="eager"
+                        decoding="async"
+                        onError={e => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = getServiceFallbackImage(svc);
+                        }}
                         style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                       />
                     </div>
@@ -306,9 +333,17 @@ function ServicesBody() {
 
               {/* Service Header Image */}
               <div style={{ height: '260px', width: '100%', background: '#e2e8f0' }}>
-                <img 
-                  src={selectedService.image_path ? getAssetUrl(selectedService.image_path) : 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&q=80&w=800'} 
-                  alt={selectedService.title} 
+                <img
+                  src={selectedService.image_path ? getAssetUrl(selectedService.image_path) : getServiceFallbackImage(selectedService)}
+                  alt={selectedService.title}
+                  width={640}
+                  height={360}
+                  loading="eager"
+                  decoding="async"
+                  onError={e => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = getServiceFallbackImage(selectedService);
+                  }}
                   style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                 />
               </div>

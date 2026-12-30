@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { API_BASE_URL } from '../lib/api';
+import { API_BASE_URL, shouldUseLocalBackend, fetchWithTimeout } from '../lib/api';
 import { supabase } from '../lib/supabase';
 
 function getBrowserName() {
@@ -52,32 +52,37 @@ export function useVisitorTracker() {
       country: 'India'
     };
 
-    // 1. Try local Express backend
-    fetch(`${API_BASE_URL}/visitor/track`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(trackingData)
-    })
-      .then(res => {
-        if (!res.ok) throw new Error('Express track failed');
-      })
-      .catch(async () => {
-        // 2. Supabase fallback if Express backend is offline / on Vercel
-        try {
-          await supabase
-            .from('visitor_logs')
-            .insert([{
-              ip_address: '127.0.0.1',
-              url: trackingData.url,
-              country: trackingData.country,
-              device: trackingData.device,
-              browser: trackingData.browser,
-              referrer: trackingData.referrer
-            }]);
-        } catch (_) {
-          console.log('Visitor tracking unavailable.');
-        }
-      });
+    const logToSupabase = async () => {
+      try {
+        await supabase
+          .from('visitor_logs')
+          .insert([{
+            ip_address: '127.0.0.1',
+            url: trackingData.url,
+            country: trackingData.country,
+            device: trackingData.device,
+            browser: trackingData.browser,
+            referrer: trackingData.referrer
+          }]);
+      } catch (_) {
+        console.log('Visitor tracking unavailable.');
+      }
+    };
+
+    // 1. Only try local Express backend when reachable (never block Vercel on localhost:5000)
+    if (shouldUseLocalBackend()) {
+      fetchWithTimeout(`${API_BASE_URL}/visitor/track`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(trackingData)
+      }, 1500)
+        .then(res => {
+          if (!res.ok) throw new Error('Express track failed');
+        })
+        .catch(() => logToSupabase());
+    } else {
+      logToSupabase();
+    }
   }, [location.pathname]);
 }
 

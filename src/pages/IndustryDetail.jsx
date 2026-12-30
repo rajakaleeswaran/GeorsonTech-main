@@ -5,8 +5,8 @@ import { FaArrowLeft, FaCheckCircle, FaExclamationTriangle, FaEnvelope, FaTools 
 import TitleBar from '../components/TitleBar';
 import ServicesTitleImg from '../assets/Services/titleImg.png';
 import { supabase } from '../lib/supabase';
-import { getAssetUrl } from '../lib/dbHelper';
-import { API_BASE_URL } from '../lib/api';
+import { fetchCollection, getCachedCollection, getAssetUrl } from '../lib/dbHelper';
+import { API_BASE_URL, shouldUseLocalBackend, fetchWithTimeout } from '../lib/api';
 import { getSectorFallbackImage, DEFAULT_INDUSTRY_IMAGE } from '../components/Industries/SectorsGrid';
 
 // Fallback challenges and capabilities depending on industry sector slug
@@ -27,36 +27,31 @@ const SECTOR_METADATA = {
 
 function IndustryDetail() {
   const { slug } = useParams();
-  const [industry, setIndustry] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const findBySlug = (list) => {
+    const baseSlug = slug ? slug.replace(/-industries$/, '') : '';
+    return list.find(i =>
+      i.slug === slug ||
+      i.slug === baseSlug ||
+      String(i.id) === String(slug) ||
+      (i.name && i.name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-') === slug)
+    ) || null;
+  };
+
+  const initialIndustry = findBySlug(getCachedCollection('industries'));
+  const [industry, setIndustry] = useState(initialIndustry);
+  const [loading, setLoading] = useState(!initialIndustry);
 
   useEffect(() => {
     let isMounted = true;
 
     const fetchIndustry = async () => {
-      let matchedData = null;
+      let matchedData = findBySlug(getCachedCollection('industries'));
       const baseSlug = slug ? slug.replace(/-industries$/, '') : '';
 
-      // 1. Check local cache first (saved immediately by Admin panel)
-      try {
-        const cachedStr = localStorage.getItem('cms_cache_industries');
-        if (cachedStr) {
-          const cachedList = JSON.parse(cachedStr);
-          if (Array.isArray(cachedList)) {
-            matchedData = cachedList.find(i => 
-              i.slug === slug || 
-              i.slug === baseSlug || 
-              String(i.id) === String(slug) ||
-              (i.name && i.name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-') === slug)
-            );
-          }
-        }
-      } catch (_) {}
-
-      // 2. Try local backend API if available
-      if (!matchedData) {
+      // 2. Try local backend API only when reachable (never block Vercel on localhost)
+      if (!matchedData && shouldUseLocalBackend()) {
         try {
-          const res = await fetch(`${API_BASE_URL}/industries/${slug}`);
+          const res = await fetchWithTimeout(`${API_BASE_URL}/industries/${slug}`, {}, 1500);
           if (res.ok) {
             matchedData = await res.json();
           }
@@ -73,6 +68,14 @@ function IndustryDetail() {
             .maybeSingle();
 
           if (indData) matchedData = indData;
+        } catch (_) {}
+      }
+
+      // 4. Unified collection fallback
+      if (!matchedData) {
+        try {
+          const list = await fetchCollection('/industries', 'industries');
+          matchedData = findBySlug(list);
         } catch (_) {}
       }
 

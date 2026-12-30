@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { FaArrowRight, FaCogs, FaIndustry, FaBolt, FaTint, FaCar, FaBuilding, FaTools, FaLaptopCode } from 'react-icons/fa';
-import { fetchCollection, getAssetUrl } from '../../lib/dbHelper';
+import { fetchCollection, getCachedCollection, getAssetUrl } from '../../lib/dbHelper';
 
 // Local optimized industrial cover images (zero external Unsplash dependency)
 export const SECTOR_IMAGES = {
@@ -87,22 +87,30 @@ function getSectorIcon(name = '', slug = '') {
 }
 
 function SectorsGrid() {
-  const [sectors, setSectors] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const initialCached = getCachedCollection('industries')
+    .filter(i => !i.status || i.status === 'Publish')
+    .sort((a, b) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0));
+
+  const [sectors, setSectors] = useState(initialCached.length > 0 ? initialCached : DEFAULT_SECTORS);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    let active = true;
     fetchCollection('/industries', 'industries')
       .then(data => {
+        if (!active) return;
         if (Array.isArray(data) && data.length > 0) {
           const published = data.filter(i => !i.status || i.status === 'Publish');
           const sorted = [...published].sort((a, b) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0));
           setSectors(sorted);
-        } else {
-          setSectors(DEFAULT_SECTORS);
         }
       })
-      .catch(() => setSectors(DEFAULT_SECTORS))
-      .finally(() => setLoading(false));
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => { active = false; };
   }, []);
 
   const displayList = sectors.length > 0 ? sectors : DEFAULT_SECTORS;

@@ -5,7 +5,7 @@ import { FaSearch, FaCalendarAlt, FaClock, FaArrowRight, FaUser, FaTag } from 'r
 import TitleBar from '../components/TitleBar';
 import BlogTitleImg from '../assets/About/titleImg.png';
 import '../styles/Blog.css';
-import { fetchCollection, getAssetUrl } from '../lib/dbHelper';
+import { fetchCollection, getCachedCollection, getAssetUrl } from '../lib/dbHelper';
 
 const DEFAULT_BLOG_IMAGE = '/blogs/default-blog.jpg';
 
@@ -20,10 +20,26 @@ function getBlogFallbackImage(blog = {}) {
   return DEFAULT_BLOG_IMAGE;
 }
 
+function enrichBlogsWithCategory(blogList = [], catList = []) {
+  return blogList.map(b => {
+    const matchedCat = catList.find(c =>
+      String(c.id) === String(b.category_id) ||
+      c.name?.toLowerCase() === String(b.category_name || b.category_id).toLowerCase()
+    );
+    return {
+      ...b,
+      category_name: b.category_name || (matchedCat ? matchedCat.name : (b.category_id ? String(b.category_id) : 'General'))
+    };
+  });
+}
+
 function Blog() {
-  const [blogs, setBlogs] = useState([]);
-  const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const initialCats = getCachedCollection('blog_categories');
+  const initialBlogs = enrichBlogsWithCategory(getCachedCollection('blogs'), initialCats);
+
+  const [blogs, setBlogs] = useState(initialBlogs);
+  const [categories, setCategories] = useState(initialCats);
+  const [loading, setLoading] = useState(initialBlogs.length === 0);
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("");
   
@@ -32,64 +48,28 @@ function Blog() {
   const [loadingMore, setLoadingMore] = useState(false);
 
   useEffect(() => {
-    let catList = [];
-
-    // 1. Try local CMS cache first (saved by Admin)
-    try {
-      const cachedCats = localStorage.getItem('cms_cache_blog_categories');
-      if (cachedCats) {
-        const parsedCats = JSON.parse(cachedCats);
-        if (Array.isArray(parsedCats) && parsedCats.length > 0) {
-          catList = parsedCats;
-          setCategories(parsedCats);
-        }
-      }
-      const cachedBlogs = localStorage.getItem('cms_cache_blogs');
-      if (cachedBlogs) {
-        const parsedBlogs = JSON.parse(cachedBlogs);
-        if (Array.isArray(parsedBlogs) && parsedBlogs.length > 0) {
-          const enriched = parsedBlogs.map(b => {
-            const matchedCat = catList.find(c =>
-              String(c.id) === String(b.category_id) ||
-              c.name?.toLowerCase() === String(b.category_name || b.category_id).toLowerCase()
-            );
-            return {
-              ...b,
-              category_name: b.category_name || (matchedCat ? matchedCat.name : (b.category_id ? String(b.category_id) : 'General'))
-            };
-          });
-          setBlogs(enriched);
-          setLoading(false);
-        }
-      }
-    } catch (_) {}
-
-    // 2. Fetch from DB/API
-    fetchCollection('/blogs/categories', 'blog_categories')
-      .then(catData => {
+    let active = true;
+    // Fetch categories and blogs in parallel (stale-while-revalidate)
+    Promise.all([
+      fetchCollection('/blogs/categories', 'blog_categories'),
+      fetchCollection('/blogs', 'blogs')
+    ])
+      .then(([catData, blogData]) => {
+        if (!active) return;
+        const catList = Array.isArray(catData) && catData.length > 0 ? catData : initialCats;
         if (Array.isArray(catData) && catData.length > 0) {
-          catList = catData;
           setCategories(catData);
         }
-        return fetchCollection('/blogs', 'blogs');
-      })
-      .then(blogData => {
         if (Array.isArray(blogData) && blogData.length > 0) {
-          const enriched = blogData.map(b => {
-            const matchedCat = catList.find(c =>
-              String(c.id) === String(b.category_id) ||
-              c.name?.toLowerCase() === String(b.category_name || b.category_id).toLowerCase()
-            );
-            return {
-              ...b,
-              category_name: b.category_name || (matchedCat ? matchedCat.name : (b.category_id ? String(b.category_id) : 'General'))
-            };
-          });
-          setBlogs(enriched);
+          setBlogs(enrichBlogsWithCategory(blogData, catList));
         }
       })
       .catch(err => console.error("Error loading blogs or categories:", err))
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => { active = false; };
   }, []);
 
   // Filter logic — only show Published blogs
