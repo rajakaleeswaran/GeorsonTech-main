@@ -31,12 +31,16 @@
 
 .about-content p{
   color:#292929;
-  margin-top:15px;
-  line-height:1.8;
-  text-align:justify;
-  hyphens:auto;
+  margin:0 0 16px;
+  line-height:1.6;
+  text-align:left;
+  overflow-wrap:break-word;
   font-size:15.5px;
   font-family: "Poppins", sans-serif;
+}
+
+.about-content p:last-child{
+  margin-bottom:0;
 }
 
 /* ================= TITLES ================= */
@@ -164,6 +168,7 @@
 .about-timeline-container {
   position: relative;
   width: 100%;
+  padding: 12px 0;
 }
 
 /* CENTER LINE */
@@ -176,13 +181,14 @@
   bottom: 0;
   left: 50%;
   transform: translateX(-50%);
+  border-radius: 4px;
 }
 
 /* ITEM */
 .about-timeline-item {
   position: relative;
   width: 50%;
-  padding: 40px 40px;
+  padding: 48px 0 32px;
   box-sizing: border-box;
 }
 
@@ -203,11 +209,12 @@
 /* CARD */
 .about-timeline-content {
   background: #fff;
-  padding: 25px 30px;
+  padding: 26px 30px;
   border-radius: 14px;
   box-shadow: 0 10px 30px rgba(0,0,0,0.08);
   position: relative;
   transition: 0.3s;
+  overflow-wrap: break-word;
 }
 
 .about-timeline-content:hover {
@@ -218,9 +225,9 @@
 .about-timeline-item.about-left .about-timeline-content::after {
   content: "";
   position: absolute;
-  top: 28px;
-  right: -70px;
-  width: 70px;
+  top: 29px;
+  right: -80px;
+  width: 80px;
   height: 3px;
   background: #0a58ca;
 }
@@ -228,9 +235,9 @@
 .about-timeline-item.about-right .about-timeline-content::after {
   content: "";
   position: absolute;
-  top: 28px;
-  left: -70px;
-  width: 70px;
+  top: 29px;
+  left: -80px;
+  width: 80px;
   height: 3px;
   background: #0a58ca;
 }
@@ -238,27 +245,36 @@
 /* DOT */
 .about-timeline-dot {
   position: absolute;
-  top: 32px;
-  left: 50%;
+  top: 78.5px;
   transform: translate(-50%, -50%);
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
+  box-sizing: border-box;
   background: #fff;
   border: 4px solid #0a58ca;
   border-radius: 50%;
   z-index: 3;
 }
 
+.about-timeline-item.about-left .about-timeline-dot {
+  left: 100%;
+}
+
+.about-timeline-item.about-right .about-timeline-dot {
+  left: 0;
+}
+
 /* YEAR BADGE */
 .about-timeline-dot span {
   position: absolute;
-  top: -38px;
+  bottom: calc(100% + 14px);
   left: 50%;
   transform: translateX(-50%);
   background: linear-gradient(135deg, #0a58ca, #0d6efd);
   color: #fff;
   padding: 6px 16px;
   font-size: 13px;
+  line-height: 1.2;
   font-weight: 600;
   border-radius: 20px;
   white-space: nowrap;
@@ -269,17 +285,17 @@
 /* TEXT */
 .about-timeline-content h3 {
   font-size: 18px;
-  margin-bottom: 8px;
+  line-height: 1.35;
+  margin: 0 0 10px;
+  font-family: "Poppins", sans-serif;
 }
 
 .about-timeline-content p {
   font-size: 14.5px;
   line-height: 1.6;
   color: #6b7280;
-}
-
-.about-timeline-content h3{
-  font-family: "Poppins", sans-serif;
+  margin: 0;
+  overflow-wrap: break-word;
 }
 /* ================= RESPONSIVE ================= */
 
@@ -319,29 +335,46 @@
   }
 
   /* TIMELINE MOBILE */
-  .about-timeline-container::after {
-    left: 20px;
+  .about-timeline {
+    padding: 72px 0;
   }
 
-  .about-timeline-item {
+  .about-timeline-container::after {
+    left: 20px;
+    transform: translateX(-50%);
+  }
+
+  .about-timeline-item,
+  .about-timeline-item.about-left,
+  .about-timeline-item.about-right {
     width: 100%;
-    padding-left: 60px;
-    padding-right: 0;
+    left: 0;
+    padding: 62px 0 24px 60px;
     text-align: left;
   }
 
-  .about-timeline-item.about-left,
-  .about-timeline-item.about-right {
-    left: 0;
+  .about-timeline-content {
+    padding: 22px 24px;
   }
 
-  .about-timeline-content::after {
-    left: -40px !important;
-    width: 40px !important;
+  .about-timeline-item.about-left .about-timeline-content::after,
+  .about-timeline-item.about-right .about-timeline-content::after {
+    top: 29px;
+    left: -40px;
+    right: auto;
+    width: 40px;
   }
 
-  .about-timeline-dot {
+  .about-timeline-item.about-left .about-timeline-dot,
+  .about-timeline-item.about-right .about-timeline-dot {
     left: 20px;
+    top: 92.5px;
+    transform: translate(-50%, -50%);
+  }
+
+  .about-timeline-dot span {
+    left: 46px;
+    bottom: calc(100% + 34px);
     transform: none;
   }
 }

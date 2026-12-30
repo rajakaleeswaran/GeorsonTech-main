@@ -13,31 +13,34 @@ function AboutIntro() {
       <h2 className="about-title">ABOUT US</h2>
 
           <p>
-            
-            Formerly knowns as George Associates established in 1984 by Mr.J.C George 
-            chockiah who is a pioneer in the field of industrial engineering and provided
-            business services focused mainly on electrical, mechanical, and industrial 
-            automation installation and maintenance for over 30 years.
+            Formerly known as George Associates, established in 1984 by Mr. J. C.
+            George Chockiah, who is a pioneer in the field of industrial
+            engineering, the company provided business services focused mainly on
+            electrical, mechanical, and industrial automation installation and
+            maintenance for over 30 years.
           </p>
 
           <p>
-        After continuously partnering with various MNC Like SIEMENS, GE, ABB, and
-        SCHNIEDER and executing a worth of more than 20 crore value of projects in the
-        past 10 to 15 years, in the year 2017 it was offshoots into two organizations as
-        GEORGE MULTITECH SYSTEMS PVT LTD and GEORSONTECH PVT LTD
+            After continuously partnering with various MNCs like Siemens, GE,
+            ABB, and Schneider and executing projects worth more than 20 crore
+            over the past 10 to 15 years, in 2017 it branched into two
+            organizations: GEORGE MULTITECH SYSTEMS PVT LTD and GEORSON TECH PVT
+            LTD.
           </p>
 
           <p>
-            GEORGE MULTITECH SYSTEMS PVT LTD to continue industrial service
-            business segment which involves electrical, mechanical, instrumentation
-            whereas the GEORSONTECH PVT LTD to provide complex or customized
-            procurement, IoT, Industry 4.0 solution service by enhancing traditional
-            automation systems.
+            GEORGE MULTITECH SYSTEMS PVT LTD continues the industrial service
+            business segment covering electrical, mechanical, and
+            instrumentation services, whereas GEORSON TECH PVT LTD provides
+            complex and customized procurement, IoT, and Industry 4.0 solutions
+            by enhancing traditional automation systems.
           </p>
+
           <p>
-            As the industry embrace industry 4.0 and productivity boost, our
+            As the industry embraces Industry 4.0 and productivity boosts, our
             companies often jointly execute special projects such as making and
-            delivering customized industrial robotic arms, movers to specific clients.
+            delivering customized industrial robotic arms and movers for specific
+            clients.
           </p>
         </div>
 
