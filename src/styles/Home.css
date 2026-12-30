@@ -230,24 +230,27 @@
 
 .home-section {
   background: #fff;
-  padding: 90px 20px;
+  padding: 90px 24px;
   font-family: var(--font-body);
+  overflow-x: clip;
 }
 
 .home-container {
+  width: 100%;
   max-width: 1250px;
-  margin: auto;
+  margin: 0 auto;
 }
 
 .home-grid {
   display: grid;
-  grid-template-columns: 48% 52%;
+  grid-template-columns: minmax(0, 48fr) minmax(0, 52fr);
   gap: 60px;
   align-items: center;
 }
 
 .home-img {
   position: relative;
+  min-width: 0;
 }
 
 .home-img img {
@@ -267,6 +270,8 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .home-title {
@@ -283,6 +288,7 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
+  min-width: 0;
 }
 
 .home-text p {
@@ -291,6 +297,7 @@
   color: #495057;
   text-align: justify;
   text-justify: inter-word;
+  overflow-wrap: break-word;
   margin: 0;
 }
 

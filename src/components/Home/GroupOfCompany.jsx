@@ -20,14 +20,12 @@ function GroupOfCompany() {
           </div>
 
           <p>
-            Established in the year 1986, we George Associates is conceived by
-            many clients as the most technically competent, quality and
-            customer satisfaction oriented electrical contractors, engaged in
-            design, consultancy, installation, operation and maintenance
-            services for electrical power, control and instrumentation systems
-            and as well in all our endeavors like process machinery
-            installation, hydraulics, pneumatics, HVAC and Ventilation Systems
-            for Industries.
+            Originating from George Associates (established in 1984), George
+            Multitech Systems Pvt. Ltd. serves as our industrial services
+            division—providing electrical, mechanical, control, and
+            instrumentation services spanning design, installation, operation,
+            and maintenance for power systems, process machinery, hydraulics,
+            pneumatics, and HVAC &amp; ventilation.
           </p>
         </div>
 
@@ -41,14 +39,11 @@ function GroupOfCompany() {
           </div>
 
           <p>
-            Established in the year 1986, we George Associates is conceived by
-            many clients as the most technically competent, quality and
-            customer satisfaction oriented electrical contractors, engaged in
-            design, consultancy, installation, operation and maintenance
-            services for electrical power, control and instrumentation systems
-            and as well in all our endeavors like process machinery
-            installation, hydraulics, pneumatics, HVAC and Ventilation Systems
-            for Industries.
+            Established as the specialized technology and automation arm,
+            Georson Tech Pvt. Ltd. delivers customized procurement, IIoT,
+            robotics, PLC/SCADA, and Industry 4.0 solutions—enhancing
+            traditional automation systems and executing turnkey projects that
+            boost efficiency and digital readiness for modern industries.
           </p>
         </div>
 

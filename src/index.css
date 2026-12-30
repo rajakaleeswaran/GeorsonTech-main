@@ -171,6 +171,67 @@ button {
   transform: translateY(-2px);
 }
 
+/* ─── Industries Page Targeted Fixes ─── */
+.industries-hero-outline-btn {
+  padding: 14px 28px;
+  background: rgba(0, 147, 221, 0.16);
+  border: 2px solid #7dd3fc;
+  color: #ffffff;
+  border-radius: 6px;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
+}
+
+.industries-hero-outline-btn:hover,
+.industries-hero-outline-btn:focus-visible {
+  background: #0093DD;
+  border-color: #ffffff;
+  color: #ffffff;
+  transform: translateY(-2px);
+  outline: none;
+}
+
+.sectors-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.sectors-grid.sectors-grid--cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.sectors-grid.sectors-grid--cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.sectors-grid.sectors-grid--cols-1 {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+@media (max-width: 1024px) {
+  .sectors-grid,
+  .sectors-grid.sectors-grid--cols-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .sectors-grid,
+  .sectors-grid.sectors-grid--cols-2,
+  .sectors-grid.sectors-grid--cols-3 {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 100%;
+  }
+}
+
 .container {
   max-width: 1200px;
   margin: 0 auto;
