@@ -1,25 +1,18 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import '../styles/Components.css';
 import {
   FaPhone, FaEnvelope, FaMapMarkerAlt,
   FaLinkedinIn, FaInstagram, FaFacebookF, FaWhatsapp, FaPinterestP, FaTwitter
 } from 'react-icons/fa';
 
-
-function TopBar() {
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
+function TopBar({ scrolled = false, contentRef = null }) {
   return (
-    <div className={`topbar ${scrolled ? 'scrolled' : ''}`}>
-      <div className="topbar-inner">
+    <div
+      className={`topbar${scrolled ? ' scrolled' : ''}`}
+      aria-hidden={scrolled || undefined}
+      inert={scrolled}
+    >
+      <div className="topbar-inner" ref={contentRef}>
 
         {/* Left – Contact Info */}
         <div className="topbar-left">

@@ -7,7 +7,6 @@ import "react-toastify/dist/ReactToastify.css";
 import ScrollToTop from "./components/ScrollToTop";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
-import TopBar from "./components/TopBar";
 import { useVisitorTracker } from "./hooks/useVisitorTracker";
 
 // Lazy load page components for code splitting & optimal bundle performance
@@ -50,7 +49,6 @@ function App() {
   return (
     <HelmetProvider>
       <div style={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>
-        <TopBar />
         <ScrollToTop />
         <Navbar />
 

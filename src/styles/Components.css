@@ -3,10 +3,33 @@
    Navbar | Footer | TopBar | TitleBar
    ============================================================ */
 
-/* ─── Main Content Offset ─── */
+/* ─── Header Layout Tokens & Content Offset ─── */
+:root {
+  --topbar-max-height: 36px; /* fallback; synced slightly above measured bar height */
+  --navbar-height: 80px;
+  --header-height: 110px;    /* fallback: TopBar(30px) + Navbar(80px) */
+  --header-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  scroll-padding-top: calc(var(--navbar-height) + 12px);
+}
+
 .main-content {
   flex: 1;
-  padding-top: 110px; /* TopBar(30px) + Navbar(80px) */
+  padding-top: var(--header-height);
+}
+
+/* ============================================================
+   UNIFIED FIXED HEADER
+   ============================================================ */
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  z-index: 10000;
 }
 
 /* ============================================================
@@ -14,28 +37,34 @@
    ============================================================ */
 .topbar {
   width: 100%;
-  height: 30px;
+  max-height: var(--topbar-max-height);
+  opacity: 1;
+  transform: translateY(0);
+  overflow: hidden;
   background: var(--gradient-primary);
   color: #fff;
-  display: flex;
-  align-items: center;
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 10001;
   font-size: 12px;
-  transition: transform 0.3s ease, opacity 0.3s ease;
+  position: relative;
+  z-index: 2;
+  will-change: max-height, opacity, transform;
+  transition:
+    max-height 250ms var(--header-ease),
+    transform 250ms var(--header-ease),
+    opacity 180ms var(--header-ease);
 }
 
 .topbar.scrolled {
-  transform: translateY(-100%);
+  max-height: 0;
   opacity: 0;
+  transform: translateY(-8px);
   pointer-events: none;
 }
 
 .topbar-inner {
   width: 90%;
+  min-height: 30px;
   margin: auto;
+  padding: 4px 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -86,7 +115,20 @@
 
 @media (max-width: 768px) {
   .topbar-left { display: none; }
-  .topbar-inner { justify-content: center; }
+  .topbar-inner {
+    width: 94%;
+    justify-content: center;
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .topbar-right {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+  .topbar-social {
+    gap: 8px;
+  }
 }
 
 /* ============================================================
@@ -95,22 +137,26 @@
 .navbar-container {
   display: flex;
   align-items: center;
-  position: fixed;
-  top: 30px;
-  left: 0;
+  position: relative;
   width: 100%;
-  height: 80px;
+  height: var(--navbar-height);
   background: var(--clr-primary);
-  z-index: 9999;
+  z-index: 3;
   padding: 0 5%;
   box-sizing: border-box;
   box-shadow: 0 4px 20px rgba(0,0,0,0.15);
-  transition: all 0.3s ease;
+  transition: box-shadow 250ms var(--header-ease);
 }
 
 .navbar-container.scrolled {
-  top: 0;
   box-shadow: 0 4px 25px rgba(0,119,204,0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topbar,
+  .navbar-container {
+    transition: none;
+  }
 }
 
 /* Logo */
@@ -268,8 +314,7 @@
     position: relative;
     z-index: 9999; /* Always on top of the slide-in menu panel */
   }
-  .navbar-overlay { display: block; pointer-events: none; }
-  .navbar-overlay:has(+ *) { pointer-events: auto; }
+  .navbar-overlay { display: block; pointer-events: auto; }
 
   .navbar-links {
     flex-direction: column;
