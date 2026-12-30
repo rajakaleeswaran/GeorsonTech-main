@@ -82,6 +82,14 @@ function SectorsGrid() {
   }, []);
 
   const displayList = sectors.length > 0 ? sectors : DEFAULT_SECTORS;
+  const gridVariantClass =
+    displayList.length === 1
+      ? 'sectors-grid sectors-grid--cols-1'
+      : displayList.length === 2 || displayList.length === 4
+        ? 'sectors-grid sectors-grid--cols-2'
+        : displayList.length === 3
+          ? 'sectors-grid sectors-grid--cols-3'
+          : 'sectors-grid';
 
   return (
     <section id="industries-grid" style={{ padding: '80px 20px', background: '#ffffff' }}>
@@ -97,11 +105,7 @@ function SectorsGrid() {
         {loading ? (
           <p className="text-center" style={{ color: '#64748b' }}>Loading industrial sectors...</p>
         ) : (
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-            gap: '24px'
-          }}>
+          <div className={gridVariantClass}>
             {displayList.map((ind, idx) => {
               const itemSlug = ind.slug || ind.name?.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-');
               const imgSrc = ind.image_path
